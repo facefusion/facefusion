@@ -46,6 +46,7 @@ async def get_job(request : Request) -> JSONResponse:
 	job = job_manager.read_job_file(job_id)
 
 	if job:
+		job_status = job_manager.get_job_status(job_id)
 		steps = []
 
 		for job_step in job.get('steps'):
@@ -63,6 +64,7 @@ async def get_job(request : Request) -> JSONResponse:
 			'version': job.get('version'),
 			'date_created': job.get('date_created'),
 			'date_updated': job.get('date_updated'),
+			'status': job_status,
 			'steps': steps
 		}, status_code = HTTP_200_OK)
 

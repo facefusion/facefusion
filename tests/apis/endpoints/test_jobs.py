@@ -137,6 +137,18 @@ def test_get_job(test_client : TestClient) -> None:
 	get_job_body = get_job_response.json()
 
 	assert get_job_body.get('version') == '1'
+	assert get_job_body.get('status') == 'drafted'
+	assert get_job_response.status_code == 200
+
+	move_job_file('job-test-get-job', 'completed')
+
+	get_job_response = test_client.get('/jobs/job-test-get-job', headers =
+	{
+		'Authorization': 'Bearer ' + access_token
+	})
+	get_job_body = get_job_response.json()
+
+	assert get_job_body.get('status') == 'completed'
 	assert get_job_response.status_code == 200
 
 	create_session_response = test_client.post('/session', json =

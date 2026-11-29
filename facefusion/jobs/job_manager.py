@@ -134,6 +134,16 @@ def find_job_ids(job_status : JobStatus) -> List[JobId]:
 	return job_ids
 
 
+def get_job_status(job_id : JobId) -> Optional[JobStatus]:
+	for job_status in facefusion.choices.job_statuses:
+		job_path = suggest_job_path(job_id, job_status)
+
+		if is_file(job_path):
+			return job_status
+
+	return None
+
+
 def validate_job(job_id : JobId) -> bool:
 	job = read_job_file(job_id)
 	return bool(job and 'version' in job and 'date_created' in job and 'date_updated' in job and 'steps' in job)

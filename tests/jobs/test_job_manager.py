@@ -4,7 +4,7 @@ from time import sleep
 import pytest
 
 from facefusion import state_manager
-from facefusion.jobs.job_manager import add_step, cancel_job, cancel_jobs, clear_jobs, count_step_total, create_job, delete_job, delete_jobs, find_job_ids, find_jobs, get_steps, init_jobs, insert_step, move_job_file, remove_step, set_step_status, set_steps_status, submit_job, submit_jobs
+from facefusion.jobs.job_manager import add_step, cancel_job, cancel_jobs, clear_jobs, count_step_total, create_job, delete_job, delete_jobs, find_job_ids, find_jobs, get_job_status, get_steps, init_jobs, insert_step, move_job_file, remove_step, set_step_status, set_steps_status, submit_job, submit_jobs
 from facefusion.session_context import resolve_local_id, set_session_id
 from tests.assert_helper import get_test_jobs_directory
 
@@ -236,6 +236,26 @@ def test_find_job_ids() -> None:
 	assert find_job_ids('queued') == []
 	assert find_job_ids('completed') == [ 'job-test-find-job-ids-1', 'job-test-find-job-ids-3' ]
 	assert find_job_ids('failed') == [ 'job-test-find-job-ids-2' ]
+
+
+def test_get_job_status() -> None:
+	assert get_job_status('job-test-get-job-status') is None
+
+	create_job('job-test-get-job-status')
+
+	assert get_job_status('job-test-get-job-status') == 'drafted'
+
+	move_job_file('job-test-get-job-status', 'queued')
+
+	assert get_job_status('job-test-get-job-status') == 'queued'
+
+	move_job_file('job-test-get-job-status', 'completed')
+
+	assert get_job_status('job-test-get-job-status') == 'completed'
+
+	move_job_file('job-test-get-job-status', 'failed')
+
+	assert get_job_status('job-test-get-job-status') == 'failed'
 
 
 def test_add_step() -> None:
