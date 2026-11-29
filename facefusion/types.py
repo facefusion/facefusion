@@ -105,7 +105,6 @@ BitRate : TypeAlias = int
 SampleRate : TypeAlias = int
 Fps : TypeAlias = float
 Duration : TypeAlias = float
-Time : TypeAlias = float
 Timestamp : TypeAlias = int
 Color : TypeAlias = Tuple[int, int, int, int]
 Space : TypeAlias = Tuple[int, int, int, int]

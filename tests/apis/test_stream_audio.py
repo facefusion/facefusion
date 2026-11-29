@@ -14,7 +14,7 @@ from facefusion.download import conditional_download
 from facefusion.ffmpeg import read_audio_buffer
 from facefusion.hash_helper import create_hash
 from facefusion.libraries import datachannel as datachannel_module, opus as opus_module
-from facefusion.types import AudioCodec, AudioFrame, Buffer, FrameHandler, RtcPeer, RtcPeerAudio
+from facefusion.types import AudioCodec, AudioFrame, Buffer, FrameHandler, RtcPeer, RtcPeerAudio, Timestamp
 from tests.assert_helper import get_test_example_file, get_test_examples_directory
 
 
@@ -68,9 +68,9 @@ def test_send_audio_frames() -> None:
 		'receiver_bitrate': ctypes.c_uint(0)
 	}
 
-	audio_queue : Queue[Tuple[float, AudioFrame]] = Queue(maxsize = 1)
+	audio_queue : Queue[Tuple[Timestamp, AudioFrame]] = Queue(maxsize = 1)
 
-	audio_queue.put((0.5, audio_frame))
+	audio_queue.put((24000, audio_frame))
 
 	encoder_mock = MagicMock()
 	encoder_mock.encode.return_value = bytes([ 1 ] * 32)
@@ -80,21 +80,21 @@ def test_send_audio_frames() -> None:
 			with patch('facefusion.apis.stream_audio.rtc.send_audio') as send_audio_mock:
 				audio_loop_thread = threading.Thread(target = send_audio_frames, args = (rtc_peer, audio_queue), daemon = True)
 				audio_loop_thread.start()
-				audio_queue.put((1.0, audio_frame))
-				audio_queue.put((1.5, audio_frame))
+				audio_queue.put((48000, audio_frame))
+				audio_queue.put((72000, audio_frame))
 				audio_queue.shutdown()
 				audio_loop_thread.join(timeout = 5.0)
 
 	assert encoder_mock.encode.called is True
 	assert encoder_mock.destroy.call_count == 1
-	assert send_audio_mock.called is True
+	assert send_audio_mock.call_args_list[0].args[2] == 24000
 
 
 @pytest.mark.parametrize('audio_codec', [ 'opus' ])
 def test_receive_audio_frames(audio_codec : AudioCodec) -> None:
 	audio_buffer = read_audio_buffer(get_test_example_file('source.mp3'), 48000, 16, 2)
 	audio_frame = numpy.frombuffer(audio_buffer, dtype = numpy.int16).astype(numpy.float32) / 32768.0
-	audio_queue : Queue[Tuple[float, AudioFrame]] = Queue(maxsize = 300)
+	audio_queue : Queue[Tuple[Timestamp, AudioFrame]] = Queue()
 
 	with patch('facefusion.apis.stream_audio.create_receive_event', side_effect = partial(dispatch_frame, bytes([ 0 ]))):
 		with patch('facefusion.apis.stream_audio.decode_audio_frame', return_value = audio_frame.tobytes()):
@@ -116,11 +116,12 @@ def test_handle_audio_frame() -> None:
 	audio_buffer = read_audio_buffer(get_test_example_file('source.mp3'), 48000, 16, 2)
 	audio_frame = numpy.frombuffer(audio_buffer, dtype = numpy.int16).astype(numpy.float32) / 32768.0
 	audio_decoder_mock = MagicMock()
-	audio_queue : Queue[Tuple[float, AudioFrame]] = Queue(maxsize = 300)
+	audio_queue : Queue[Tuple[Timestamp, AudioFrame]] = Queue()
 
 	with patch('facefusion.apis.stream_audio.decode_audio_frame', return_value = audio_frame.tobytes()):
-		handle_audio_frame('opus', audio_decoder_mock, audio_queue, bytes(), 0)
+		handle_audio_frame('opus', audio_decoder_mock, audio_queue, bytes(), 4294967167)
 
-	_, temp_audio_frame = audio_queue.get_nowait()
+	temp_audio_timestamp, temp_audio_frame = audio_queue.get_nowait()
 
+	assert temp_audio_timestamp == 4294967167
 	assert create_hash(temp_audio_frame.tobytes()) == create_hash(audio_frame.tobytes())
