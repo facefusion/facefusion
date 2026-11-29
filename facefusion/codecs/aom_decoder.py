@@ -34,8 +34,8 @@ def decode(aom_decoder : AomDecoder, input_buffer : Buffer) -> Optional[BufferPa
 			address = aom_library.aom_codec_get_frame(aom_decoder, ctypes.byref(ctypes.c_void_p(0)))
 
 			if address:
-				frame_width = ctypes.c_uint.from_address(address + 28).value & ~1
-				frame_height = ctypes.c_uint.from_address(address + 32).value & ~1
+				frame_width = ctypes.c_uint.from_address(address + 40).value & ~1
+				frame_height = ctypes.c_uint.from_address(address + 44).value & ~1
 
 				return BufferPack(
 					buffer = collect(address, frame_width, frame_height),
