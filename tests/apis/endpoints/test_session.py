@@ -130,8 +130,8 @@ def test_get_session(test_client : TestClient) -> None:
 	{
 		'access_token': session.get('access_token'),
 		'refresh_token': session.get('refresh_token'),
-		'created_at': session.get('created_at') - timedelta(minutes = 6),
-		'expires_at': session.get('expires_at') - timedelta(minutes = 6)
+		'created_at': session.get('created_at') - timedelta(minutes = 11),
+		'expires_at': session.get('expires_at') - timedelta(minutes = 11)
 	})
 
 	get_session_response = test_client.get('/session', headers =
@@ -193,8 +193,8 @@ def test_refresh_session(test_client : TestClient) -> None:
 	{
 		'access_token': session.get('access_token'),
 		'refresh_token': session.get('refresh_token'),
-		'created_at': session.get('created_at') - timedelta(minutes = 6),
-		'expires_at': session.get('expires_at') - timedelta(minutes = 6)
+		'created_at': session.get('created_at') - timedelta(minutes = 11),
+		'expires_at': session.get('expires_at') - timedelta(minutes = 11)
 	})
 
 	get_session_response = test_client.get('/session', headers =
@@ -365,8 +365,8 @@ def test_destroy_session_content(test_client : TestClient) -> None:
 	{
 		'access_token': session.get('access_token'),
 		'refresh_token': session.get('refresh_token'),
-		'created_at': session.get('created_at') - timedelta(minutes = 6),
-		'expires_at': session.get('expires_at') - timedelta(minutes = 6)
+		'created_at': session.get('created_at') - timedelta(minutes = 11),
+		'expires_at': session.get('expires_at') - timedelta(minutes = 11)
 	})
 
 	with patch('facefusion.session_manager.sleep', side_effect = InterruptedError):

@@ -17,8 +17,8 @@ def test_validate_access_token() -> None:
 	{
 		'access_token': api_session.get('access_token'),
 		'refresh_token': api_session.get('refresh_token'),
-		'created_at': api_session.get('created_at') - timedelta(minutes = 4),
-		'expires_at': api_session.get('expires_at') - timedelta(minutes = 4)
+		'created_at': api_session.get('created_at') - timedelta(minutes = 9),
+		'expires_at': api_session.get('expires_at') - timedelta(minutes = 9)
 	})
 
 	assert validate_access_token(session_id) is True
@@ -27,8 +27,8 @@ def test_validate_access_token() -> None:
 	{
 		'access_token': api_session.get('access_token'),
 		'refresh_token': api_session.get('refresh_token'),
-		'created_at': api_session.get('created_at') - timedelta(minutes = 6),
-		'expires_at': api_session.get('expires_at') - timedelta(minutes = 6)
+		'created_at': api_session.get('created_at') - timedelta(minutes = 11),
+		'expires_at': api_session.get('expires_at') - timedelta(minutes = 11)
 	})
 
 	assert validate_access_token(session_id) is False
