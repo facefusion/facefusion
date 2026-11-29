@@ -19,7 +19,7 @@ from facefusion.common_helper import is_linux, is_macos, is_windows
 from facefusion.download import conditional_download
 from facefusion.hash_helper import create_hash
 from facefusion.libraries import aom as aom_module, datachannel as datachannel_module, vpx as vpx_module
-from facefusion.types import Buffer, BufferPack, FrameHandler, RtcPeer, RtcPeerVideo, Time, VideoCodec
+from facefusion.types import Buffer, BufferPack, FrameHandler, RtcPeer, RtcPeerVideo, Timestamp, VideoCodec
 from facefusion.vision import is_vision_frame, read_video_frame
 from tests.assert_helper import get_test_example_file, get_test_examples_directory
 
@@ -80,7 +80,7 @@ def test_send_video_frames(video_codec : VideoCodec, payload_type : int) -> None
 		'receiver_bitrate': ctypes.c_uint(8000)
 	}
 
-	video_queue : Queue[Tuple[Time, Future[BufferPack]]] = Queue(maxsize = 1)
+	video_queue : Queue[Tuple[Timestamp, Future[BufferPack]]] = Queue(maxsize = 1)
 	process_manager.start()
 
 	time_current = time.monotonic()
@@ -94,18 +94,18 @@ def test_send_video_frames(video_codec : VideoCodec, payload_type : int) -> None
 		with patch('facefusion.apis.stream_video.analyse_stream', return_value = False):
 			with ThreadPoolExecutor(max_workers = 1) as executor:
 				video_future = executor.submit(process_video_frame, [], video_frame)
-				video_queue.put((0.5, video_future))
+				video_queue.put((45000, video_future))
 
 				with patch('facefusion.apis.stream_video.rtc.send_video') as send_video_mock:
 					with patch('facefusion.apis.stream_video.destroy_video_encoder', wraps = destroy_video_encoder) as destroy_video_encoder_mock:
 						encode_loop_thread = threading.Thread(target = copy_context().run, args = (send_video_frames, rtc_peer, video_queue), daemon = True)
 						encode_loop_thread.start()
-						video_queue.put((1.0, video_future))
-						video_queue.put((1.5, video_future))
+						video_queue.put((90000, video_future))
+						video_queue.put((135000, video_future))
 						video_queue.shutdown()
 						encode_loop_thread.join(timeout = 5.0)
 
-	assert send_video_mock.called is True
+	assert send_video_mock.call_args_list[0].args[2] == 45000
 	assert process_manager.get_stages()[-1].get('progress').get('current') == send_video_mock.call_count
 	assert destroy_video_encoder_mock.call_count == 1
 
@@ -126,7 +126,7 @@ def test_send_video_frames(video_codec : VideoCodec, payload_type : int) -> None
 @pytest.mark.parametrize('video_codec', [ 'av1', 'vp8', 'vp9' ])
 def test_receive_video_frames(video_codec : VideoCodec) -> None:
 	video_frame = read_video_frame(get_test_example_file('target-240p.mp4'))
-	video_queue : Queue[Tuple[Time, Future[BufferPack]]] = Queue(maxsize = 30)
+	video_queue : Queue[Tuple[Timestamp, Future[BufferPack]]] = Queue(maxsize = 30)
 
 	with ThreadPoolExecutor(max_workers = 1) as executor:
 		with patch('facefusion.apis.stream_video.create_receive_event', side_effect = partial(dispatch_frame, bytes([ 0 ]))):
@@ -282,13 +282,15 @@ def test_update_video_encoder_bitrate(video_codec : VideoCodec) -> None:
 def test_handle_video_frame(video_codec : VideoCodec) -> None:
 	video_frame = read_video_frame(get_test_example_file('target-240p.mp4'))
 	video_decoder = create_video_decoder(video_codec)
-	video_queue : Queue[Tuple[Time, Future[BufferPack]]] = Queue(maxsize = 30)
+	video_queue : Queue[Tuple[Timestamp, Future[BufferPack]]] = Queue(maxsize = 30)
 
 	with ThreadPoolExecutor(max_workers = 1) as executor:
 		with patch('facefusion.apis.stream_video.decode_video_frame', return_value = video_frame):
 			with patch('facefusion.apis.stream_video.process_video_frame', return_value = BufferPack(buffer = video_frame.tobytes(), resolution = (426, 226))):
-				handle_video_frame([], video_codec, video_decoder, video_queue, executor, bytes(), 0)
-				_, video_future = video_queue.get_nowait()
+				handle_video_frame([], video_codec, video_decoder, video_queue, executor, bytes(), 4294967167)
+				video_timestamp, video_future = video_queue.get_nowait()
+
+	assert video_timestamp == 4294967167
 
 	video_buffer = video_future.result().get('buffer')
 

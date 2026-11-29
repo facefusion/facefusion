@@ -17,7 +17,7 @@ from facefusion.apis.stream_video import receive_video_frames, send_video_frames
 from facefusion.content_analyser import analyse_frame
 from facefusion.libraries import datachannel as datachannel_module
 from facefusion.processors.core import processors_pre_check
-from facefusion.types import AudioCodec, AudioFrame, BufferPack, PeerConnection, RtcPeer, RtcPeerAudio, SdpAnswer, SdpOffer, Time, VideoCodec, VisionFrame
+from facefusion.types import AudioCodec, AudioFrame, BufferPack, PeerConnection, RtcPeer, RtcPeerAudio, SdpAnswer, SdpOffer, Timestamp, VideoCodec, VisionFrame
 from facefusion.vision import from_buffer, is_vision_frame, obscure_frame, read_static_images, to_buffer
 
 
@@ -131,8 +131,8 @@ def negotiate_video(sdp_offer : SdpOffer) -> Optional[SdpAnswer]:
 
 def process_video(rtc_peer : RtcPeer) -> None:
 	execution_thread_count = state_manager.get_item('execution_thread_count')
-	video_queue : Queue[Tuple[Time, Future[BufferPack]]] = Queue(maxsize = execution_thread_count)
-	audio_queue : Queue[Tuple[Time, AudioFrame]] = Queue(maxsize = execution_thread_count * 10)
+	video_queue : Queue[Tuple[Timestamp, Future[BufferPack]]] = Queue(maxsize = execution_thread_count)
+	audio_queue : Queue[Tuple[Timestamp, AudioFrame]] = Queue()
 	video_executor = thread_helper.create_executor(execution_thread_count)
 
 	process_manager.start()
