@@ -12,6 +12,7 @@ from facefusion.execution import create_inference_providers, get_onnxruntime_ver
 from facefusion.exit_helper import fatal_exit
 from facefusion.filesystem import get_file_name, is_file
 from facefusion.session_manager import resolve_owner_id
+from facefusion.thread_helper import thread_lock
 from facefusion.time_helper import calculate_end_time
 from facefusion.types import DownloadSet, ExecutionProvider, InferencePool, InferenceProvider, SessionId, Store
 
@@ -33,18 +34,19 @@ def get_inference_pool(module_name : str, model_names : List[str], model_source_
 	execution_providers = state_manager.get_item('execution_providers')
 	has_arena_leak = has_execution_provider('cuda') and (1, 25, 1) < get_onnxruntime_version() < (1, 29, 0)
 
-	for execution_device_id in execution_device_ids:
-		inference_context = get_inference_context(module_name, model_names, execution_device_id, execution_providers)
+	with thread_lock():
+		for execution_device_id in execution_device_ids:
+			inference_context = get_inference_context(module_name, model_names, execution_device_id, execution_providers)
 
-		if not has_arena_leak:
-			inference_pool = find_inference_pool(inference_context)
+			if not has_arena_leak:
+				inference_pool = find_inference_pool(inference_context)
 
-			if inference_pool:
-				inference_pool_set[inference_context] = inference_pool
+				if inference_pool:
+					inference_pool_set[inference_context] = inference_pool
 
-		if not inference_pool_set.get(inference_context):
-			inference_providers = resolve_static_inference_providers(module_name, execution_device_id)
-			inference_pool_set[inference_context] = create_inference_pool(model_source_set, inference_providers)
+			if not inference_pool_set.get(inference_context):
+				inference_providers = resolve_static_inference_providers(module_name, execution_device_id)
+				inference_pool_set[inference_context] = create_inference_pool(model_source_set, inference_providers)
 
 	current_inference_context = get_inference_context(module_name, model_names, random.choice(execution_device_ids), execution_providers)
 	return inference_pool_set.get(current_inference_context)
