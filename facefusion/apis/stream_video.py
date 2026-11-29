@@ -39,7 +39,8 @@ def send_video_frames(rtc_peer : RtcPeer, video_queue : Queue[Tuple[Timestamp, F
 
 			if video_resolution[0] - temp_resolution[0] or video_resolution[1] - temp_resolution[1]:
 				temp_resolution = video_resolution
-				update_video_encoder_resolution(video_codec, video_encoder, temp_resolution)
+				destroy_video_encoder(video_codec, video_encoder)
+				video_encoder = create_video_encoder(video_codec, temp_resolution, temp_bitrate)
 
 			if sender_bitrate > 0 and sender_bitrate - temp_bitrate:
 				temp_bitrate = sender_bitrate
@@ -163,16 +164,6 @@ def destroy_video_encoder(video_codec : VideoCodec, video_encoder : VpxEncoder |
 
 	if video_codec in [ 'vp8', 'vp9' ]:
 		vpx_encoder.destroy(video_encoder)
-
-
-def update_video_encoder_resolution(video_codec : VideoCodec, video_encoder : VpxEncoder | AomEncoder, frame_resolution : Resolution) -> bool:
-	if video_codec == 'av1':
-		return aom_encoder.update_resolution(video_encoder, frame_resolution)
-
-	if video_codec in [ 'vp8', 'vp9' ]:
-		return vpx_encoder.update_resolution(video_encoder, frame_resolution)
-
-	return False
 
 
 def update_video_encoder_bitrate(video_codec : VideoCodec, video_encoder : VpxEncoder | AomEncoder, bitrate : BitRate) -> bool:
