@@ -220,6 +220,10 @@ def test_stage() -> None:
 					}
 				]
 
+			assert get_stages()[1].get('progress').get('ended_at') == 10.0
+
+		assert get_stages()[0].get('progress').get('ended_at') == 10.0
+
 
 def test_count() -> None:
 	start()

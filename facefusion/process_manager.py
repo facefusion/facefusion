@@ -109,6 +109,7 @@ def stage(stage_type : StageType, stage_title : str, progress : Progress) -> Ite
 
 	yield
 
+	next_stage['progress']['ended_at'] = time.monotonic()
 	stage_context.reset_stage(stage_token)
 
 

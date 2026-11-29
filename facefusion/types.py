@@ -240,7 +240,8 @@ Progress = TypedDict('Progress',
 	'total' : NotRequired[int],
 	'description' : NotRequired[str],
 	'started_at' : float,
-	'updated_at' : float
+	'updated_at' : float,
+	'ended_at' : NotRequired[float]
 })
 
 StageType = Literal['check', 'download', 'upload', 'analyse', 'copy', 'extract', 'spawn', 'infer', 'merge', 'finalize', 'serve', 'stream']
