@@ -23,8 +23,8 @@ def create_static_library_set() -> Optional[LibrarySet]:
 				},
 				'datachannel':
 				{
-					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'linux/libdatachannel_next.hash'),
-					'path': resolve_relative_path('../.libraries/libdatachannel_next.hash')
+					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'linux/libdatachannel.hash'),
+					'path': resolve_relative_path('../.libraries/libdatachannel.hash')
 				},
 				'ssl':
 				{
@@ -41,8 +41,8 @@ def create_static_library_set() -> Optional[LibrarySet]:
 				},
 				'datachannel':
 				{
-					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'linux/libdatachannel_next.so'),
-					'path': resolve_relative_path('../.libraries/libdatachannel_next.so')
+					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'linux/libdatachannel.so'),
+					'path': resolve_relative_path('../.libraries/libdatachannel.so')
 				},
 				'ssl':
 				{
@@ -246,6 +246,9 @@ def define_rtc_configuration() -> ctypes.Structure:
 			('proxyServer', ctypes.c_char_p),
 			('bindAddress', ctypes.c_char_p),
 			('certificateType', ctypes.c_int),
+			('certificatePemFile', ctypes.c_char_p),
+			('keyPemFile', ctypes.c_char_p),
+			('keyPemPass', ctypes.c_char_p),
 			('iceTransportPolicy', ctypes.c_int),
 			('enableIceTcp', ctypes.c_bool),
 			('enableIceUdpMux', ctypes.c_bool),
@@ -254,7 +257,8 @@ def define_rtc_configuration() -> ctypes.Structure:
 			('portRangeBegin', ctypes.c_ushort),
 			('portRangeEnd', ctypes.c_ushort),
 			('mtu', ctypes.c_int),
-			('maxMessageSize', ctypes.c_int)
+			('maxMessageSize', ctypes.c_int),
+			('disableFingerprintVerification', ctypes.c_bool)
 		]
 	})()
 
