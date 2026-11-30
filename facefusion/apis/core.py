@@ -26,6 +26,7 @@ from facefusion.apis.endpoints.stream import delete_stream, post_stream, websock
 from facefusion.apis.middlewares.delivery import create_delivery_guard
 from facefusion.apis.middlewares.exception import create_exception_guard
 from facefusion.apis.middlewares.logger import create_logger
+from facefusion.apis.middlewares.provision import create_provision_guard
 from facefusion.apis.middlewares.security import create_security_guard
 from facefusion.apis.middlewares.session import create_session_guard
 from facefusion.libraries import aom as aom_module, datachannel as datachannel_module, opus as opus_module, vpx as vpx_module
@@ -48,6 +49,7 @@ def create_api() -> Starlette:
 	cors_origins = state_manager.get_item('cors_origins')
 	api_upload_limit = state_manager.get_item('api_upload_limit')
 	session_guard = Middleware(create_session_guard)
+	provision_guard = Middleware(create_provision_guard)
 	routes =\
 	[
 		Route('/', get_root, methods = [ 'GET' ]),
@@ -64,7 +66,7 @@ def create_api() -> Starlette:
 		Route('/assets/{asset_id}', delete_asset, methods = [ 'DELETE' ], middleware = [ session_guard ]),
 		Route('/capabilities', get_capabilities, methods = [ 'GET' ]),
 		Route('/metrics', get_metrics, methods = [ 'GET' ], middleware = [ session_guard ]),
-		Route('/stream', post_stream, methods = [ 'POST' ], middleware = [ session_guard ]),
+		Route('/stream', post_stream, methods = [ 'POST' ], middleware = [ session_guard, provision_guard ]),
 		Route('/stream', delete_stream, methods = [ 'DELETE' ], name = 'delete_stream', middleware = [ session_guard ]),
 		Route('/jobs', get_jobs, methods = [ 'GET' ], middleware = [ session_guard ]),
 		Route('/jobs', create_job, methods = [ 'POST' ], middleware = [ session_guard ]),
@@ -79,7 +81,7 @@ def create_api() -> Starlette:
 		WebSocketRoute('/metrics', websocket_metrics, middleware = [ session_guard ]),
 		WebSocketRoute('/ping', websocket_ping, middleware = [ session_guard ]),
 		WebSocketRoute('/process', websocket_process, middleware = [ session_guard ]),
-		WebSocketRoute('/stream', websocket_stream, middleware = [ session_guard ])
+		WebSocketRoute('/stream', websocket_stream, middleware = [ session_guard, provision_guard ])
 	]
 
 	api = Starlette(routes = routes)

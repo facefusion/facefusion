@@ -11,6 +11,7 @@ LOCALES : Locales =\
 		'invalid_refresh_token': 'invalid refresh token',
 		'session_limit_reached': 'session limit reached',
 		'session_not_destroyed': 'session not destroyed',
+		'provision_failed': 'provision failed',
 		'invalid_state_key': 'invalid state key',
 		'invalid_state_value': 'invalid state value',
 		'source_asset_not_found': 'source asset not found',

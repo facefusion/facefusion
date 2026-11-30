@@ -16,14 +16,12 @@ from facefusion.apis.stream_audio import receive_audio_frames, send_audio_frames
 from facefusion.apis.stream_video import receive_video_frames, send_video_frames
 from facefusion.content_analyser import analyse_frame
 from facefusion.libraries import datachannel as datachannel_module
-from facefusion.processors.core import processors_pre_check
 from facefusion.types import AudioCodec, AudioFrame, BufferPack, PeerConnection, RtcPeer, RtcPeerAudio, SdpAnswer, SdpOffer, Timestamp, VideoCodec, VisionFrame
 from facefusion.vision import from_buffer, is_vision_frame, obscure_frame, read_static_images, to_buffer
 
 
 async def process_image(websocket : WebSocket) -> None:
 	process_manager.start()
-	await asyncio.to_thread(processors_pre_check)
 
 	time_current = time.monotonic()
 	with process_manager.stage('stream', translator.get('streaming'),
@@ -137,7 +135,6 @@ def process_video(rtc_peer : RtcPeer) -> None:
 	video_executor = thread_helper.create_executor(execution_thread_count)
 
 	process_manager.start()
-	processors_pre_check()
 
 	time_current = time.monotonic()
 	with process_manager.stage('stream', translator.get('streaming'),
