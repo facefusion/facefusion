@@ -751,7 +751,7 @@ def balance_source_embedding(source_embedding : Embedding, target_embedding : Em
 	face_swapper_weight = state_manager.get_item('face_swapper_weight')
 	face_swapper_weight = numpy.interp(face_swapper_weight, [ 0, 1 ], [ 0.35, -0.35 ]).astype(numpy.float32)
 
-	if model_type in [ 'alphaface', 'hififace', 'hyperswap', 'inswapper', 'simswap' ]:
+	if model_type in [ 'hififace', 'hyperswap', 'inswapper', 'simswap' ]:
 		target_embedding = target_embedding / numpy.linalg.norm(target_embedding)
 
 	source_embedding = source_embedding.reshape(1, -1)
