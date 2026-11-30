@@ -44,7 +44,8 @@ async def process_image(websocket : WebSocket) -> None:
 			await websocket.send_bytes(output_vision_buffer)
 			process_manager.update()
 
-	process_manager.end()
+	if not rtc_manager.has_peer():
+		process_manager.end()
 
 
 async def receive_vision_frames(websocket : WebSocket) -> AsyncIterator[VisionFrame]:
