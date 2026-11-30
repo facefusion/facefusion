@@ -521,10 +521,22 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 
 
 def get_inference_pool() -> InferencePool:
-	model_names = [ state_manager.get_item('face_swapper_model') ]
-	model_source_set = get_model_options().get('sources')
+	model_name = state_manager.get_item('face_swapper_model')
+	model_names = [model_name]
+	model_source_set = dict(get_model_options().get('sources'))
 
-	return inference_manager.get_inference_pool(__name__, model_names, model_source_set)
+	if model_name == 'alphaface_256':
+		model_source_set['face_swapper_balanced'] = {
+			'path': resolve_relative_path('../.assets/models/alphaface_256_balanced.onnx')
+		}
+
+	inference_pool = inference_manager.get_inference_pool(
+		__name__,
+		model_names,
+		model_source_set
+	)
+
+	return inference_pool
 
 
 def clear_inference_pool() -> None:
@@ -667,24 +679,80 @@ def swap_face(source_face : Face, target_face : Face, source_vision_frame : Visi
 	return paste_vision_frame
 
 
-def forward_swap_face(source_face : Face, target_face : Face, source_vision_frame : VisionFrame, crop_vision_frame : VisionFrame) -> VisionFrame:
-	face_swapper = get_inference_pool().get('face_swapper')
+def forward_swap_face(source_face: Face, target_face: Face, source_vision_frame: VisionFrame, crop_vision_frame: VisionFrame) -> VisionFrame:
+	inference_pool = get_inference_pool()
+	face_swapper = inference_pool.get('face_swapper')
 	model_type = get_model_options().get('type')
 	face_swapper_inputs = {}
 
-	for face_swapper_input in face_swapper.get_inputs():
-		if face_swapper_input.name == 'source':
-			if model_type in [ 'blendswap', 'uniface' ]:
-				face_swapper_inputs[face_swapper_input.name] = prepare_source_frame(source_face, source_vision_frame)
-			else:
+	if model_type == 'alphaface':
+		balanced_face_swapper = inference_pool.get('face_swapper_balanced')
+
+		if balanced_face_swapper is None:
+			raise RuntimeError(
+				'AlphaFace balanced model is missing: '
+				'alphaface_256_balanced.onnx'
+			)
+
+		source_embedding = numpy.asarray(
+			source_face.embedding,
+			dtype=numpy.float32
+		).reshape(1, -1)
+
+		target_embedding = numpy.asarray(
+			target_face.embedding,
+			dtype=numpy.float32
+		).reshape(1, -1)
+
+		weight = numpy.interp(
+			state_manager.get_item('face_swapper_weight'),
+			[0, 1],
+			[0.35, -0.35]
+		).astype(numpy.float32)
+
+		balanced_inputs = {
+			'source_embedding': source_embedding,
+			'target_embedding': target_embedding,
+			'target': crop_vision_frame,
+			'weight': numpy.asarray(weight, dtype=numpy.float32)
+		}
+
+	elif model_type in [ 'blendswap', 'uniface' ]:
+		for face_swapper_input in face_swapper.get_inputs():
+			if face_swapper_input.name == 'source':
+				face_swapper_inputs[face_swapper_input.name] = prepare_source_frame(
+					source_face,
+					source_vision_frame
+				)
+
+			if face_swapper_input.name == 'target':
+				face_swapper_inputs[face_swapper_input.name] = crop_vision_frame
+
+	else:
+		for face_swapper_input in face_swapper.get_inputs():
+			if face_swapper_input.name == 'source':
 				source_embedding = prepare_source_embedding(source_face)
-				source_embedding = balance_source_embedding(source_embedding, target_face.embedding)
+				source_embedding = balance_source_embedding(
+					source_embedding,
+					target_face.embedding
+				)
 				face_swapper_inputs[face_swapper_input.name] = source_embedding
-		if face_swapper_input.name == 'target':
-			face_swapper_inputs[face_swapper_input.name] = crop_vision_frame
+
+			if face_swapper_input.name == 'target':
+				face_swapper_inputs[face_swapper_input.name] = crop_vision_frame
 
 	with conditional_thread_semaphore():
-		crop_vision_frame = face_swapper.run(None, face_swapper_inputs)[0][0]
+		if model_type == 'alphaface':
+			crop_vision_frame = balanced_face_swapper.run(
+				None,
+				balanced_inputs
+			)[0][0]
+
+		else:
+			crop_vision_frame = face_swapper.run(
+				None,
+				face_swapper_inputs
+			)[0][0]
 
 	return crop_vision_frame
 
