@@ -20,7 +20,7 @@ LOCALES =\
 }
 ONNXRUNTIME_SET =\
 {
-	'default': ('onnxruntime', '1.31.0')
+	'default': ('onnxruntime', '1.32.0')
 }
 if is_windows() or is_linux():
 	ONNXRUNTIME_SET['cuda@12'] = ('onnxruntime-gpu', '1.24.4')
@@ -28,7 +28,6 @@ if is_windows() or is_linux():
 	ONNXRUNTIME_SET['openvino'] = ('onnxruntime-openvino', '1.24.1')
 if is_windows():
 	ONNXRUNTIME_SET['directml'] = ('onnxruntime-directml', '1.24.4')
-	ONNXRUNTIME_SET['qnn'] = ('onnxruntime-qnn', '2.7.0')
 if is_linux():
 	ONNXRUNTIME_SET['migraphx'] = ('onnxruntime-migraphx', '1.27.1')
 
