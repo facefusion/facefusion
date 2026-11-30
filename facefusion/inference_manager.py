@@ -12,6 +12,7 @@ from facefusion.common_helper import is_windows
 from facefusion.execution import create_inference_providers, get_onnxruntime_version, has_execution_provider
 from facefusion.exit_helper import fatal_exit
 from facefusion.filesystem import get_file_name, is_file
+from facefusion.thread_helper import thread_lock
 from facefusion.time_helper import calculate_end_time
 from facefusion.types import DownloadSet, ExecutionProvider, InferencePool, InferencePoolSet, InferenceProvider
 
@@ -40,9 +41,10 @@ def get_inference_pool(module_name : str, model_names : List[str], model_source_
 			if app_context == 'ui' and INFERENCE_POOL_SET.get('cli').get(inference_context):
 				INFERENCE_POOL_SET['ui'][inference_context] = INFERENCE_POOL_SET.get('cli').get(inference_context)
 
-		if not INFERENCE_POOL_SET.get(app_context).get(inference_context):
-			inference_providers = resolve_static_inference_providers(module_name, execution_device_id)
-			INFERENCE_POOL_SET[app_context][inference_context] = create_inference_pool(model_source_set, inference_providers)
+		with thread_lock():
+			if not INFERENCE_POOL_SET.get(app_context).get(inference_context):
+				inference_providers = resolve_static_inference_providers(module_name, execution_device_id)
+				INFERENCE_POOL_SET[app_context][inference_context] = create_inference_pool(model_source_set, inference_providers)
 
 	current_inference_context = get_inference_context(module_name, model_names, random.choice(execution_device_ids), execution_providers)
 	return INFERENCE_POOL_SET.get(app_context).get(current_inference_context)
