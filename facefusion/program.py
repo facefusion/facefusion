@@ -957,7 +957,7 @@ def create_api_program() -> ArgumentParser:
 	group_api.add_argument(
 		'--api-security-strategy',
 		help = translator.get('help.api_security_strategy'),
-		default = config.get_str_value('api', 'api_security_strategy', 'strict'),
+		default = config.get_str_value('api', 'api_security_strategy', 'moderate'),
 		choices = facefusion.choices.api_security_strategies
 	)
 	group_api.add_argument(
