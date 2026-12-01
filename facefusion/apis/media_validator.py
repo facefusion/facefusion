@@ -1,6 +1,6 @@
 from facefusion import ffprobe
-from facefusion.types import Buffer
-from facefusion.vision import pack_resolution, unpack_resolution
+from facefusion.types import Buffer, VisionFrame
+from facefusion.vision import is_vision_frame, pack_resolution, unpack_resolution
 
 
 def validate_resolution(resolution : str) -> bool:
@@ -22,6 +22,15 @@ def validate_media_resolution(media_buffer : Buffer) -> bool:
 
 	if width and height and width.isdigit() and height.isdigit():
 		resolution = pack_resolution((int(width), int(height)))
+
+		return validate_resolution(resolution)
+
+	return False
+
+
+def validate_vision_resolution(vision_frame : VisionFrame) -> bool:
+	if is_vision_frame(vision_frame):
+		resolution = pack_resolution((vision_frame.shape[1], vision_frame.shape[0]))
 
 		return validate_resolution(resolution)
 

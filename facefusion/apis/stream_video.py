@@ -8,11 +8,12 @@ import cv2
 import numpy
 
 from facefusion import process_manager, rtc, state_manager, streamer
+from facefusion.apis.media_validator import validate_vision_resolution
 from facefusion.apis.stream_event import create_receive_event, destroy_receive_event
 from facefusion.codecs import aom_decoder, aom_encoder, vpx_decoder, vpx_encoder
 from facefusion.content_analyser import analyse_stream
 from facefusion.types import AomDecoder, AomEncoder, BitRate, Buffer, BufferPack, Resolution, RtcPeer, RtcPeerVideo, Timestamp, VideoCodec, VisionFrame, VpxDecoder, VpxEncoder
-from facefusion.vision import is_vision_frame, obscure_frame, read_static_images
+from facefusion.vision import obscure_frame, read_static_images
 
 
 def send_video_frames(rtc_peer : RtcPeer, video_queue : Queue[Tuple[Timestamp, Future[BufferPack]]]) -> None:
@@ -179,6 +180,6 @@ def update_video_encoder_bitrate(video_codec : VideoCodec, video_encoder : VpxEn
 def handle_video_frame(source_vision_frames : List[VisionFrame], video_codec : VideoCodec, video_decoder : VpxDecoder | AomDecoder, video_queue : Queue[Tuple[Timestamp, Future[BufferPack]]], video_executor : ThreadPoolExecutor, video_buffer : Buffer, video_timestamp : Timestamp) -> None:
 	vision_frame = decode_video_frame(video_codec, video_decoder, video_buffer)
 
-	if is_vision_frame(vision_frame) and video_queue.qsize() < video_queue.maxsize:
+	if validate_vision_resolution(vision_frame) and video_queue.qsize() < video_queue.maxsize:
 		video_future = video_executor.submit(process_video_frame, source_vision_frames, vision_frame)
 		video_queue.put((video_timestamp, video_future))
