@@ -217,7 +217,10 @@ def sync_audio_timestamp() -> List[Command]:
 	return [ '-filter:a', 'aresample=async=1:min_hard_comp=0' ]
 
 
-def deep_copy_image() -> List[Command]:
+def deep_copy_image(image_path : str) -> List[Command]:
+	if get_file_format(image_path) == 'webp':
+		return [ '-q:v', '100' ]
+
 	return [ '-q:v', '0' ]
 
 
