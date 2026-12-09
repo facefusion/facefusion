@@ -96,7 +96,7 @@ def extract_static_video_metadata(video_path : str) -> VideoMetadata:
 
 
 def extract_video_metadata(video_path : str) -> VideoMetadata:
-	video_entries = probe_video_entries(video_path, [ 'width', 'height', 'avg_frame_rate', 'r_frame_rate', 'color_transfer' ])
+	video_entries = probe_video_entries(video_path, [ 'width', 'height', 'rotation', 'avg_frame_rate', 'r_frame_rate', 'color_transfer' ])
 	format_entries = probe_format_entries(video_path, [ 'duration', 'bit_rate' ])
 
 	duration = float(format_entries.get('duration'))
@@ -106,6 +106,10 @@ def extract_video_metadata(video_path : str) -> VideoMetadata:
 	height = int(video_entries.get('height'))
 	bit_rate = int(format_entries.get('bit_rate'))
 	color_transfer = video_entries.get('color_transfer', 'unknown')
+
+	if video_entries.get('rotation') in [ '90', '-90' ]:
+		width = int(video_entries.get('height'))
+		height = int(video_entries.get('width'))
 
 	video_metadata : VideoMetadata =\
 	{
