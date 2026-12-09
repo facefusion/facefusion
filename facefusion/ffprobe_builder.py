@@ -18,7 +18,11 @@ def select_stream(stream : str) -> List[Command]:
 
 
 def show_stream_entries(entries : List[str]) -> List[Command]:
-	return [ '-show_entries', 'stream=' + ','.join(entries) + ':stream_side_data=' + ','.join(entries) ]
+	return [ '-show_entries', 'stream=' + ','.join(entries) ]
+
+
+def show_extra_entries(entries : List[str]) -> List[Command]:
+	return [ '-show_entries', 'stream_side_data=' + ','.join(entries) ]
 
 
 def show_format_entries(entries : List[str]) -> List[Command]:
