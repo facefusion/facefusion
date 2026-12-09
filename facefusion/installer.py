@@ -72,4 +72,5 @@ def run(program : ArgumentParser) -> None:
 
 	onnxruntime_name, onnxruntime_version = ONNXRUNTIME_SET.get(args.onnxruntime)
 	commands.append(onnxruntime_name + '==' + onnxruntime_version)
-	subprocess.call(commands)
+	exit_code = subprocess.call(commands)
+	sys.exit(exit_code)
