@@ -11,6 +11,7 @@ from typing import Optional, Tuple
 from starlette.websockets import WebSocket
 
 from facefusion import content_store, process_manager, rtc, rtc_manager, state_manager, streamer, thread_helper, translator
+from facefusion.apis import websocket_manager
 from facefusion.apis.media_validator import validate_media_resolution
 from facefusion.apis.stream_audio import receive_audio_frames, send_audio_frames
 from facefusion.apis.stream_video import receive_video_frames, send_video_frames
@@ -49,7 +50,7 @@ async def process_image(websocket : WebSocket) -> None:
 async def receive_vision_frames(websocket : WebSocket) -> AsyncIterator[VisionFrame]:
 	websocket_event = await websocket.receive()
 
-	while websocket_event.get('type') == 'websocket.receive' and process_manager.is_processing():
+	while websocket_event.get('type') == 'websocket.receive':
 		vision_buffer = websocket_event.get('bytes')
 
 		if await asyncio.to_thread(validate_media_resolution, vision_buffer):
@@ -184,8 +185,11 @@ def process_video(rtc_peer : RtcPeer) -> None:
 		video_encoder_thread.join()
 		video_executor.shutdown(wait = True)
 
-	rtc_manager.delete_peer()
-	process_manager.end()
+	if rtc_manager.get_peer() is rtc_peer:
+		rtc_manager.delete_peer()
+
+	if not rtc_manager.has_peer() and not websocket_manager.has_connection('stream'):
+		process_manager.end()
 
 
 def destroy_video() -> bool:

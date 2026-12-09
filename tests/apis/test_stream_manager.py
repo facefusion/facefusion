@@ -181,6 +181,17 @@ def test_process_video(video_codec : VideoCodec, payload_type : int, session_id 
 	assert process_manager.get_stages()[-1].get('type') == 'stream'
 	assert rtc_manager.has_peer() is False
 
+	rtc_manager.set_peer(rtc_peer.copy())
+
+	with patch('facefusion.apis.stream_manager.receive_video_frames'):
+		with patch('facefusion.apis.stream_manager.send_video_frames'):
+			thread = threading.Thread(target = copy_context().run, args = (process_video, rtc_peer), daemon = True)
+			thread.start()
+			thread.join(timeout = 5.0)
+
+	assert rtc_manager.has_peer() is True
+	assert process_manager.is_processing() is True
+
 
 def test_destroy_video() -> None:
 	peer_connection = rtc.create_peer_connection()
