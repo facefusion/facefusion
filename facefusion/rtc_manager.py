@@ -45,3 +45,10 @@ def destroy(session_id : SessionId) -> None:
 		rtc.delete_peer(rtc_peer)
 
 	store_creator.delete_content(RTC_STORE, session_id)
+
+
+def destroy_all() -> None:
+	session_ids = list(RTC_STORE.get('content_set').keys())
+
+	for session_id in session_ids:
+		destroy(session_id)

@@ -5,7 +5,7 @@ import pytest
 
 from facefusion import rtc, session_context, session_manager, state_manager
 from facefusion.libraries import datachannel as datachannel_module
-from facefusion.rtc_manager import delete_peer, get_peer, has_peer, init, set_peer
+from facefusion.rtc_manager import delete_peer, destroy_all, get_peer, has_peer, init, set_peer
 from facefusion.types import RtcPeer
 
 
@@ -107,6 +107,14 @@ def test_set_peer() -> None:
 def test_delete_peer() -> None:
 	set_peer(create_rtc_peer())
 	delete_peer()
+
+	assert has_peer() is False
+	assert get_peer() is None
+
+
+def test_destroy_all() -> None:
+	set_peer(create_rtc_peer())
+	destroy_all()
 
 	assert has_peer() is False
 	assert get_peer() is None
