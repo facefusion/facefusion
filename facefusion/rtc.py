@@ -108,14 +108,8 @@ def add_audio_track(peer_connection : PeerConnection, media_direction : MediaDir
 		datachannel_library.rtcChainRtcpSrReporter(audio_track)
 
 	if media_direction == 'recvonly':
-		audio_depacketizer = datachannel_module.define_rtc_packetizer_init()
-		audio_depacketizer.ssrc = 0
-		audio_depacketizer.cname = b'audio'
-		audio_depacketizer.payloadType = payload_type
-		audio_depacketizer.clockRate = 48000
-
 		if audio_codec == 'opus':
-			datachannel_library.rtcSetOpusDepacketizer(audio_track, ctypes.byref(audio_depacketizer))
+			datachannel_library.rtcSetOpusDepacketizer(audio_track)
 
 		datachannel_library.rtcChainRtcpReceivingSession(audio_track)
 
@@ -153,20 +147,10 @@ def add_video_track(peer_connection : PeerConnection, media_direction : MediaDir
 			datachannel_library.rtcSetAV1Depacketizer(video_track, 1)
 
 		if video_codec == 'vp8':
-			video_depacketizer = datachannel_module.define_rtc_packetizer_init()
-			video_depacketizer.ssrc = 0
-			video_depacketizer.cname = b'video'
-			video_depacketizer.payloadType = payload_type
-			video_depacketizer.clockRate = 90000
-			datachannel_library.rtcSetVP8Depacketizer(video_track, ctypes.byref(video_depacketizer))
+			datachannel_library.rtcSetVP8Depacketizer(video_track)
 
 		if video_codec == 'vp9':
-			video_depacketizer = datachannel_module.define_rtc_packetizer_init()
-			video_depacketizer.ssrc = 0
-			video_depacketizer.cname = b'video'
-			video_depacketizer.payloadType = payload_type
-			video_depacketizer.clockRate = 90000
-			datachannel_library.rtcSetVP9Depacketizer(video_track, ctypes.byref(video_depacketizer))
+			datachannel_library.rtcSetVP9Depacketizer(video_track)
 
 		datachannel_library.rtcChainRtcpReceivingSession(video_track)
 

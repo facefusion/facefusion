@@ -214,8 +214,11 @@ def init_ctypes(library : ctypes.CDLL) -> ctypes.CDLL:
 
 	library.rtcSetAV1Depacketizer.argtypes = [ ctypes.c_int, ctypes.c_int ]
 	library.rtcSetAV1Depacketizer.restype = ctypes.c_int
+	library.rtcSetVP8Depacketizer.argtypes = [ ctypes.c_int ]
 	library.rtcSetVP8Depacketizer.restype = ctypes.c_int
+	library.rtcSetVP9Depacketizer.argtypes = [ ctypes.c_int ]
 	library.rtcSetVP9Depacketizer.restype = ctypes.c_int
+	library.rtcSetOpusDepacketizer.argtypes = [ ctypes.c_int ]
 	library.rtcSetOpusDepacketizer.restype = ctypes.c_int
 
 	library.rtcChainRtcpReceivingSession.argtypes = [ ctypes.c_int ]
