@@ -34,6 +34,15 @@ def before_all() -> None:
 				ffmpeg_builder.set_output(get_test_example_file('target-240p-1s.' + video_format))
 			)
 		)
+	for rotation in [ '90', '180', '270' ]:
+		ffmpeg.run_ffmpeg(
+			ffmpeg_builder.chain(
+				[ '-display_rotation', rotation ],
+				ffmpeg_builder.set_input(get_test_example_file('target-240p.mp4')),
+				ffmpeg_builder.copy_video_encoder(),
+				ffmpeg_builder.set_output(get_test_example_file('target-240p-' + rotation + 'deg.mp4'))
+			)
+		)
 
 
 def test_extract_audio_metadata() -> None:
@@ -73,3 +82,15 @@ def test_extract_video_metadata() -> None:
 	assert video_metadata.get('fps') == 25.0
 	assert video_metadata.get('duration') == 1.0
 	assert video_metadata.get('resolution') == (426, 226)
+
+	video_metadata = extract_video_metadata(get_test_example_file('target-240p-90deg.mp4'))
+
+	assert video_metadata.get('resolution') == (226, 426)
+
+	video_metadata = extract_video_metadata(get_test_example_file('target-240p-180deg.mp4'))
+
+	assert video_metadata.get('resolution') == (426, 226)
+
+	video_metadata = extract_video_metadata(get_test_example_file('target-240p-270deg.mp4'))
+
+	assert video_metadata.get('resolution') == (226, 426)

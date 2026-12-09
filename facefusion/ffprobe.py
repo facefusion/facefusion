@@ -42,6 +42,7 @@ def probe_video_entries(video_path : str, entries : List[str]) -> Dict[str, str]
 	commands = ffprobe_builder.chain(
 		ffprobe_builder.select_stream('v:0'),
 		ffprobe_builder.show_stream_entries(entries),
+		ffprobe_builder.show_extra_entries([ 'rotation' ]),
 		ffprobe_builder.format_to_key_value(),
 		ffprobe_builder.set_input(video_path)
 	)
@@ -106,6 +107,10 @@ def extract_video_metadata(video_path : str) -> VideoMetadata:
 	height = int(video_entries.get('height'))
 	bit_rate = int(format_entries.get('bit_rate'))
 	color_transfer = video_entries.get('color_transfer', 'unknown')
+
+	if video_entries.get('rotation') in [ '90', '-90' ]:
+		width = int(video_entries.get('height'))
+		height = int(video_entries.get('width'))
 
 	video_metadata : VideoMetadata =\
 	{

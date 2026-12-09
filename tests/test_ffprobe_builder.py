@@ -1,7 +1,7 @@
 from shutil import which
 
 from facefusion import ffprobe_builder
-from facefusion.ffprobe_builder import chain, format_to_key_value, run, select_stream, set_input, show_stream_entries
+from facefusion.ffprobe_builder import chain, format_to_key_value, run, select_stream, set_input, show_extra_entries, show_stream_entries
 
 
 def test_run() -> None:
@@ -25,6 +25,11 @@ def test_select_stream() -> None:
 def test_show_stream_entries() -> None:
 	assert show_stream_entries([ 'duration' ]) == [ '-show_entries', 'stream=duration' ]
 	assert show_stream_entries([ 'duration', 'sample_rate' ]) == [ '-show_entries', 'stream=duration,sample_rate' ]
+
+
+def test_show_extra_entries() -> None:
+	assert show_extra_entries([ 'rotation' ]) == [ '-show_entries', 'stream_side_data=rotation' ]
+	assert show_extra_entries([ 'rotation', 'displaymatrix' ]) == [ '-show_entries', 'stream_side_data=rotation,displaymatrix' ]
 
 
 def test_format_to_key_value() -> None:
