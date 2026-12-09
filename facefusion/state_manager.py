@@ -17,7 +17,7 @@ def get_state() -> Union[State, ProcessorState]:
 
 
 def sync_state() -> None:
-	STATE_SET['cli'] = STATE_SET['ui'].copy() #type:ignore[assignment]
+	STATE_SET['cli'] = STATE_SET.get('ui').copy() #type:ignore[assignment]
 
 
 def init_item(key : Union[StateKey, ProcessorStateKey], value : Any) -> None:
