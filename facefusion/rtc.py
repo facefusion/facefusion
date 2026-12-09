@@ -82,6 +82,13 @@ def delete_peer(rtc_peer : RtcPeer) -> None:
 	if peer_connection:
 		datachannel_library.rtcDeletePeerConnection(peer_connection)
 
+		datachannel_library.rtcDeleteTrack(rtc_peer.get('video').get('sender_track'))
+		datachannel_library.rtcDeleteTrack(rtc_peer.get('video').get('receiver_track'))
+
+		if rtc_peer.get('audio'):
+			datachannel_library.rtcDeleteTrack(rtc_peer.get('audio').get('sender_track'))
+			datachannel_library.rtcDeleteTrack(rtc_peer.get('audio').get('receiver_track'))
+
 
 def add_audio_track(peer_connection : PeerConnection, media_direction : MediaDirection, audio_codec : AudioCodec, payload_type : int) -> RtcAudioTrack:
 	datachannel_library = datachannel_module.create_static_library()

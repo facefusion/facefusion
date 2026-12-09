@@ -123,7 +123,14 @@ def negotiate_video(sdp_offer : SdpOffer) -> Optional[SdpAnswer]:
 
 			return sdp_answer
 
-		datachannel_module.create_static_library().rtcDeletePeerConnection(peer_connection)
+		datachannel_library = datachannel_module.create_static_library()
+		datachannel_library.rtcDeletePeerConnection(peer_connection)
+		datachannel_library.rtcDeleteTrack(video_receiver_track)
+		datachannel_library.rtcDeleteTrack(video_sender_track)
+
+		if audio_payload_type:
+			datachannel_library.rtcDeleteTrack(audio_receiver_track)
+			datachannel_library.rtcDeleteTrack(audio_sender_track)
 
 	return None
 

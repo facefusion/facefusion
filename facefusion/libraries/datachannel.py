@@ -182,6 +182,9 @@ def init_ctypes(library : ctypes.CDLL) -> ctypes.CDLL:
 
 	library.rtcAddTrackEx.restype = ctypes.c_int
 
+	library.rtcDeleteTrack.argtypes = [ ctypes.c_int ]
+	library.rtcDeleteTrack.restype = ctypes.c_int
+
 	library.rtcSendMessage.argtypes = [ ctypes.c_int, ctypes.c_void_p, ctypes.c_int ]
 	library.rtcSendMessage.restype = ctypes.c_int
 

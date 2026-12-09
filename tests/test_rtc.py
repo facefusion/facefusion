@@ -124,13 +124,23 @@ def test_send_audio() -> None:
 def test_delete_peer() -> None:
 	datachannel_library = datachannel_module.create_static_library()
 	peer_connection = create_peer_connection()
+	video_sender_track = add_video_track(peer_connection, 'sendonly', 'vp8', 96)
+	video_receiver_track = add_video_track(peer_connection, 'recvonly', 'vp8', 96)
+	audio_sender_track = add_audio_track(peer_connection, 'sendonly', 'opus', 111)
+	audio_receiver_track = add_audio_track(peer_connection, 'recvonly', 'opus', 111)
 	rtc_peer : RtcPeer =\
 	{
 		'peer_connection': peer_connection,
+		'audio':
+		{
+			'sender_track': audio_sender_track,
+			'receiver_track': audio_receiver_track,
+			'codec': 'opus'
+		},
 		'video':
 		{
-			'sender_track': 0,
-			'receiver_track': 0,
+			'sender_track': video_sender_track,
+			'receiver_track': video_receiver_track,
 			'codec': 'vp8'
 		},
 		'sender_bitrate': ctypes.c_uint(0),
@@ -140,6 +150,10 @@ def test_delete_peer() -> None:
 	delete_peer(rtc_peer)
 
 	assert datachannel_library.rtcDeletePeerConnection(peer_connection) == -1
+	assert datachannel_library.rtcDeleteTrack(video_sender_track) == -1
+	assert datachannel_library.rtcDeleteTrack(video_receiver_track) == -1
+	assert datachannel_library.rtcDeleteTrack(audio_sender_track) == -1
+	assert datachannel_library.rtcDeleteTrack(audio_receiver_track) == -1
 
 
 def test_get_payload_type() -> None:
