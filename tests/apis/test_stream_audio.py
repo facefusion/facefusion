@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import numpy
 import pytest
 
-from facefusion import rtc, rtc_manager, state_manager
+from facefusion import process_manager, rtc, rtc_manager, state_manager
 from facefusion.apis.stream_audio import handle_audio_frame, receive_audio_frames, send_audio_frames
 from facefusion.download import conditional_download
 from facefusion.ffmpeg import read_audio_buffer
@@ -110,6 +110,17 @@ def test_receive_audio_frames(audio_codec : AudioCodec) -> None:
 
 	assert create_hash(temp_audio_frame.tobytes()) == create_hash(audio_frame.tobytes())
 	assert audio_queue.is_shutdown is True
+
+	process_manager.start()
+	process_manager.check()
+
+	with patch('facefusion.apis.stream_audio.create_receive_event') as create_receive_event_mock:
+		create_receive_event_mock.return_value.is_set.return_value = False
+		receive_audio_frames(rtc_peer_audio, Queue())
+
+	process_manager.end()
+
+	assert create_receive_event_mock.return_value.wait.call_count == 1
 
 
 def test_handle_audio_frame() -> None:

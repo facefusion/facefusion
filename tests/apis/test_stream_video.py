@@ -151,6 +151,18 @@ def test_receive_video_frames(video_codec : VideoCodec) -> None:
 
 	assert video_queue.is_shutdown is True
 
+	process_manager.start()
+	process_manager.check()
+
+	with ThreadPoolExecutor(max_workers = 1) as executor:
+		with patch('facefusion.apis.stream_video.create_receive_event') as create_receive_event_mock:
+			create_receive_event_mock.return_value.is_set.return_value = False
+			receive_video_frames(rtc_peer_video, Queue(maxsize = 30), executor)
+
+	process_manager.end()
+
+	assert create_receive_event_mock.return_value.wait.call_count == 1
+
 
 @pytest.mark.parametrize('video_codec', [ 'av1', 'vp8', 'vp9' ])
 def test_encode_and_decode_video_frame(video_codec : VideoCodec) -> None:

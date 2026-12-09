@@ -99,6 +99,7 @@ async def test_receive_vision_frames() -> None:
 	vision_frames = []
 
 	process_manager.start()
+	process_manager.check()
 
 	async for vision_frame in receive_vision_frames(websocket_mock):
 		vision_frames.append(vision_frame)
@@ -190,6 +191,18 @@ def test_process_video(video_codec : VideoCodec, payload_type : int, session_id 
 			thread.join(timeout = 5.0)
 
 	assert rtc_manager.has_peer() is True
+	assert process_manager.is_processing() is True
+
+	rtc_manager.delete_peer()
+
+	with patch('facefusion.apis.websocket_manager.has_connection', return_value = True):
+		with patch('facefusion.apis.stream_manager.receive_video_frames'):
+			with patch('facefusion.apis.stream_manager.send_video_frames'):
+				thread = threading.Thread(target = copy_context().run, args = (process_video, rtc_peer), daemon = True)
+				thread.start()
+				thread.join(timeout = 5.0)
+
+	assert rtc_manager.has_peer() is False
 	assert process_manager.is_processing() is True
 
 
