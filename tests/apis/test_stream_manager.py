@@ -1,3 +1,4 @@
+import asyncio
 import ctypes
 import threading
 from contextvars import copy_context
@@ -13,6 +14,7 @@ from facefusion.download import conditional_download
 from facefusion.hash_helper import create_hash
 from facefusion.libraries import datachannel as datachannel_module
 from facefusion.session_context import resolve_local_id, set_session_id
+from facefusion.streamer import process_stream_frame
 from facefusion.types import RtcPeer, SessionId, VideoCodec
 from tests.assert_helper import get_test_example_file, get_test_examples_directory
 
@@ -58,10 +60,14 @@ async def test_process_image() -> None:
 		}
 	]
 
-	with patch('facefusion.apis.stream_manager.analyse_frame', return_value = False):
-		await process_image(websocket_mock)
+	with patch('facefusion.apis.stream_manager.analyse_frame', return_value = False) as analyse_frame_mock:
+		with patch('asyncio.to_thread', wraps = asyncio.to_thread) as asyncio_mock:
+			await process_image(websocket_mock)
 
 	websocket_mock.send_bytes.assert_called_once()
+
+	assert asyncio_mock.call_args_list[1].args[0] == process_stream_frame
+	assert asyncio_mock.call_args_list[2].args[0] == analyse_frame_mock
 
 	assert process_manager.get_stages()[-1].get('type') == 'stream'
 	assert process_manager.get_stages()[-1].get('progress').get('current') == 1

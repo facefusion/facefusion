@@ -34,9 +34,9 @@ async def process_image(websocket : WebSocket) -> None:
 	}):
 		async for capture_vision_frame in receive_vision_frames(websocket):
 			source_vision_frames = read_static_images(state_manager.get_item('source_paths'))
-			output_vision_frame = streamer.process_stream_frame(source_vision_frames, capture_vision_frame)
+			output_vision_frame = await asyncio.to_thread(streamer.process_stream_frame, source_vision_frames, capture_vision_frame)
 
-			if analyse_frame(capture_vision_frame):
+			if await asyncio.to_thread(analyse_frame, capture_vision_frame):
 				output_vision_frame = obscure_frame(capture_vision_frame)
 
 			output_vision_buffer = to_buffer(output_vision_frame)
