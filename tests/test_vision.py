@@ -261,6 +261,11 @@ def test_fit_contain_frame() -> None:
 	assert fit_contain_frame(vision_frame, resolution)[0, 50].tolist() == [ 0, 0, 0 ]
 	assert fit_contain_frame(vision_frame, resolution)[50, 50].tolist() == [ 255, 255, 255 ]
 
+	vision_frame = numpy.full((154, 308, 3), 255, numpy.uint8)
+
+	assert fit_contain_frame(vision_frame, (640, 320)).shape == (320, 640, 3)
+	assert fit_contain_frame(vision_frame, (640, 320))[319, 639].tolist() == [ 255, 255, 255 ]
+
 
 def test_fit_cover_frame() -> None:
 	vision_frame = numpy.full((100, 20, 3), 255, numpy.uint8)
@@ -270,6 +275,11 @@ def test_fit_cover_frame() -> None:
 	assert fit_cover_frame(vision_frame, resolution).shape == (100, 100, 3)
 	assert fit_cover_frame(vision_frame, resolution)[50, 50].tolist() == [ 255, 255, 255 ]
 	assert fit_cover_frame(vision_frame, resolution)[50, 0].tolist() == [ 0, 0, 0 ]
+
+	vision_frame = numpy.full((154, 308, 3), 255, numpy.uint8)
+
+	assert fit_cover_frame(vision_frame, (640, 320)).shape == (320, 640, 3)
+	assert fit_cover_frame(vision_frame, (640, 320))[319, 639].tolist() == [ 255, 255, 255 ]
 
 
 def test_calc_histogram_difference() -> None:
