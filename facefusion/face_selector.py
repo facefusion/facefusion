@@ -1,4 +1,4 @@
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import numpy
 
@@ -7,14 +7,15 @@ from facefusion import state_manager
 from facefusion.common_helper import get_first, get_last, get_middle
 from facefusion.face_creator import average_face_identity, get_one_face, get_static_faces
 from facefusion.face_tracker import track_faces
-from facefusion.types import Distance, Face, FacePointer, FaceSelectorMap, FaceSelectorOrder, Gender, Map, Race, Score, VisionFrame
+from facefusion.types import Distance, Face, FacePointer, FacePointerSet, FaceSelectorOrder, Gender, Map, Race, Score, TargetFaceSet, VisionFrame
 
 
-def select_faces(reference_vision_frames : List[VisionFrame], source_vision_frames : List[VisionFrame], target_vision_frames : List[VisionFrame]) -> Tuple[List[Face], List[Face]]:
+def select_target_face_set(reference_vision_frames : List[VisionFrame], source_vision_frames : List[VisionFrame], target_vision_frames : List[VisionFrame]) -> TargetFaceSet:
 	face_tracker_score = state_manager.get_item('face_tracker_score')
 	face_selector_mode = state_manager.get_item('face_selector_mode')
-	face_selector_maps = decode_face_selector_maps(state_manager.get_item('face_selector_maps'))
 	reference_match_distance = state_manager.get_item('reference_match_distance')
+	face_selector_pointer_set = decode_face_pointer_set(state_manager.get_item('face_selector_maps'))
+	target_face_set : TargetFaceSet = {}
 
 	source_faces = get_static_faces(source_vision_frames)
 
@@ -23,125 +24,92 @@ def select_faces(reference_vision_frames : List[VisionFrame], source_vision_fram
 	else:
 		target_faces = get_static_faces([ get_middle(target_vision_frames) ])
 
-	if face_selector_mode == 'many':
-		source_face = extract_source_face(source_vision_frames, collect_source_face_pointers(face_selector_maps))
-		select_source_faces : List[Face] = []
-		select_target_faces : List[Face] = []
-
-		for target_face in sort_and_filter_faces(source_faces, target_faces):
-			select_source_faces.append(source_face)
-			select_target_faces.append(target_face)
-
-		return select_source_faces, select_target_faces
-
 	if face_selector_mode == 'one':
-		source_face = extract_source_face(source_vision_frames, collect_source_face_pointers(face_selector_maps))
 		target_face = get_one_face(sort_and_filter_faces(source_faces, target_faces))
 
 		if target_face:
-			return [ source_face ], [ target_face ]
+			target_face_set[0] = [ target_face ]
+
+	if face_selector_mode == 'many':
+		target_face_set[0] = sort_and_filter_faces(source_faces, target_faces)
 
 	if face_selector_mode == 'reference':
-		map_source_faces = []
-		map_reference_faces = []
-		select_source_faces = []
-		select_target_faces = []
+		reference_lanes = []
+		reference_faces = []
 
-		for face_selector_map in face_selector_maps:
-			source_face = extract_source_face(source_vision_frames, face_selector_map.get('source_face_pointers'))
+		for reference_lane, reference_face_pointers in face_selector_pointer_set.items():
+			for reference_face in extract_reference_faces(reference_vision_frames, reference_face_pointers):
+				reference_lanes.append(reference_lane)
+				reference_faces.append(reference_face)
 
-			for reference_face in extract_reference_faces(reference_vision_frames, face_selector_map.get('reference_face_pointers')):
-				map_source_faces.append(source_face)
-				map_reference_faces.append(reference_face)
-
-			reference_face_total = len(face_selector_map.get('reference_face_pointers'))
+			reference_face_total = len(reference_face_pointers)
 			reference_vision_frames = reference_vision_frames[reference_face_total:]
 
 		for target_face in target_faces:
-			match_source_faces = []
-			temp_match_distance = reference_match_distance
+			match_lanes = []
+			match_distance = reference_match_distance
 
-			for source_face, reference_face in zip(map_source_faces, map_reference_faces):
-				if compare_faces(target_face, reference_face, temp_match_distance):
-					match_source_faces.append(source_face)
-					temp_match_distance = calculate_face_distance(target_face, reference_face)
+			for reference_lane, reference_face in zip(reference_lanes, reference_faces):
+				if compare_faces(target_face, reference_face, match_distance):
+					match_lanes.append(reference_lane)
+					match_distance = calculate_face_distance(target_face, reference_face)
 
-			if match_source_faces:
-				select_source_faces.append(get_last(match_source_faces))
-				select_target_faces.append(target_face)
+			if match_lanes:
+				target_face_set.setdefault(get_last(match_lanes), []).append(target_face)
 
-		return select_source_faces, select_target_faces
-
-	return [], []
+	return target_face_set
 
 
-def decode_face_selector_maps(face_selector_maps : Optional[List[Map]]) -> List[FaceSelectorMap]:
-	temp_face_selector_maps : List[FaceSelectorMap] = []
+def decode_face_pointer_set(face_maps : Optional[List[Map]]) -> FacePointerSet:
+	face_pointer_set : FacePointerSet = {}
 
-	if face_selector_maps:
-		for face_selector_map in face_selector_maps:
-			__face_selector_map__ = decode_face_selector_map(face_selector_map)
+	if face_maps:
+		for face_map in face_maps:
+			face_pointer_values, _, lane_values = face_map.partition('to')
+			face_pointers = decode_face_pointers(face_pointer_values)
 
-			if __face_selector_map__.get('source_face_pointers') or __face_selector_map__.get('reference_face_pointers'):
-				temp_face_selector_maps.append(__face_selector_map__)
+			for lane_value in lane_values.split():
+				if face_pointers and lane_value.isdecimal():
+					face_pointer_set.setdefault(int(lane_value), []).extend(face_pointers)
 
-	return temp_face_selector_maps
+	return face_pointer_set
 
 
-def decode_face_selector_map(face_selector_map : Map) -> FaceSelectorMap:
-	source_face_pointers : List[FacePointer] = []
-	reference_face_pointers : List[FacePointer] = []
-	current_face_pointers = source_face_pointers
+def decode_face_pointers(face_pointer_values : str) -> List[FacePointer]:
+	face_pointers : List[FacePointer] = []
 
-	for face_selector_value in face_selector_map.split():
-		frame_index, _, face_position = face_selector_value.partition(':')
-
-		if face_selector_value == 'to':
-			current_face_pointers = reference_face_pointers
+	for face_pointer_value in face_pointer_values.split():
+		frame_index, _, face_position = face_pointer_value.partition(':')
 
 		if frame_index.isdecimal() and face_position.isdecimal():
-			current_face_pointers.append(
+			face_pointers.append(
 			{
 				'frame_index': int(frame_index),
 				'face_position': int(face_position)
 			})
 
-	return\
-	{
-		'source_face_pointers': source_face_pointers,
-		'reference_face_pointers': reference_face_pointers
-	}
+	return face_pointers
 
 
-def collect_source_face_pointers(face_selector_maps : List[FaceSelectorMap]) -> List[FacePointer]:
-	source_face_pointers : List[FacePointer] = []
+def collect_face_pointers(face_pointer_set : FacePointerSet) -> List[FacePointer]:
+	face_pointers : List[FacePointer] = []
 
-	for face_selector_map in face_selector_maps:
-		source_face_pointers.extend(face_selector_map.get('source_face_pointers'))
+	for lane_face_pointers in face_pointer_set.values():
+		face_pointers.extend(lane_face_pointers)
 
-	return source_face_pointers
+	return face_pointers
 
 
 def extract_source_face(source_vision_frames : List[VisionFrame], source_face_pointers : List[FacePointer]) -> Optional[Face]:
 	faces = []
 
-	if source_face_pointers:
-		for source_face_pointer in source_face_pointers:
-			frame_index = source_face_pointer.get('frame_index')
-			temp_faces = get_static_faces(source_vision_frames[frame_index:frame_index + 1])
-			temp_faces = sort_faces_by_order(temp_faces, 'large-small')
-			source_face_position = source_face_pointer.get('face_position')
-
-			faces.extend(temp_faces[source_face_position:source_face_position + 1])
-
-		return average_face_identity(faces)
-
-	for source_vision_frame in source_vision_frames:
-		temp_faces = get_static_faces([ source_vision_frame ])
+	for source_face_pointer in source_face_pointers:
+		frame_index = source_face_pointer.get('frame_index')
+		temp_faces = get_static_faces(source_vision_frames[frame_index:frame_index + 1])
 		temp_faces = sort_faces_by_order(temp_faces, 'large-small')
+		source_face_position = source_face_pointer.get('face_position')
 
-		if temp_faces:
-			faces.append(get_first(temp_faces))
+		faces.extend(temp_faces[source_face_position:source_face_position + 1])
 
 	return average_face_identity(faces)
 
@@ -164,9 +132,9 @@ def find_match_faces(reference_faces : List[Face], target_faces : List[Face], fa
 
 	for reference_face in reference_faces:
 		if reference_face:
-			for index, target_face in enumerate(target_faces):
+			for target_face in target_faces:
 				if compare_faces(target_face, reference_face, face_distance):
-					match_faces.append(target_faces[index])
+					match_faces.append(target_face)
 
 	return match_faces
 
@@ -256,6 +224,7 @@ def filter_faces_by_gender(faces : List[Face], gender : Gender) -> List[Face]:
 	for face in faces:
 		if face.gender == gender:
 			filter_faces.append(face)
+
 	return filter_faces
 
 
@@ -266,6 +235,7 @@ def filter_faces_by_age(faces : List[Face], face_selector_age_start : int, face_
 	for face in faces:
 		if set(face.age) & set(age):
 			filter_faces.append(face)
+
 	return filter_faces
 
 
@@ -275,4 +245,5 @@ def filter_faces_by_race(faces : List[Face], race : Race) -> List[Face]:
 	for face in faces:
 		if face.race == race:
 			filter_faces.append(face)
+
 	return filter_faces

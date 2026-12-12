@@ -2,7 +2,7 @@ from typing import List
 
 from facefusion import logger, state_manager
 from facefusion.audio import create_empty_audio_frame
-from facefusion.face_selector import decode_face_selector_maps
+from facefusion.face_selector import collect_face_pointers, decode_face_pointer_set
 from facefusion.filesystem import is_image, is_video
 from facefusion.processors.core import get_processors_modules
 from facefusion.types import VisionFrame
@@ -41,14 +41,14 @@ def get_reference_vision_frames() -> List[VisionFrame]:
 	reference_vision_frames = []
 	target_path = state_manager.get_item('target_path')
 	face_selector_mode = state_manager.get_item('face_selector_mode')
-	face_selector_maps = decode_face_selector_maps(state_manager.get_item('face_selector_maps'))
+	face_selector_pointer_set = decode_face_pointer_set(state_manager.get_item('face_selector_maps'))
 
 	if face_selector_mode == 'reference':
-		for face_selector_map in face_selector_maps:
-			for reference_face_pointer in face_selector_map.get('reference_face_pointers'):
-				if is_video(target_path):
-					reference_vision_frames.append(read_static_video_frame(target_path, reference_face_pointer.get('frame_index')))
-				if is_image(target_path):
-					reference_vision_frames.append(read_static_image(target_path))
+		for reference_face_pointer in collect_face_pointers(face_selector_pointer_set):
+			if is_video(target_path):
+				reference_vision_frames.append(read_static_video_frame(target_path, reference_face_pointer.get('frame_index')))
+
+			if is_image(target_path):
+				reference_vision_frames.append(read_static_image(target_path))
 
 	return reference_vision_frames

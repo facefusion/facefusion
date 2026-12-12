@@ -431,7 +431,7 @@ def create_face_selector_program() -> ArgumentParser:
 				'--face-selector-map',
 				help = translator.get('help.face_selector_map'),
 				type = str,
-				default = [ config.get_str_value('face_selector', 'face_selector_maps', 'to 0:0') ],
+				default = [ config.get_str_value('face_selector', 'face_selector_maps', '0:0 to 0') ],
 				nargs = '+',
 				dest = 'face_selector_maps'
 			)

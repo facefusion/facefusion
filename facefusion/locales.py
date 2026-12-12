@@ -117,7 +117,7 @@ LOCALES : Locales =\
 			'face_selector_age_end': 'filter the detected faces based on the ending age',
 			'face_selector_gender': 'filter the detected faces based on their gender',
 			'face_selector_race': 'filter the detected faces based on their race',
-			'face_selector_map': 'map the source faces to the reference faces',
+			'face_selector_map': 'map the reference faces to lanes',
 			'reference_match_distance': 'specify the similarity between the reference face and target face',
 			'reference_group_distance': 'specify the similarity between the faces of a group',
 			'face_tracker_score': 'specify the overlap score used to match the tracked faces',

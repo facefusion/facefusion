@@ -15,7 +15,7 @@ from facefusion.download import conditional_download_files, resolve_download_url
 from facefusion.face_creator import scale_face
 from facefusion.face_helper import paste_back, warp_face_by_face_landmark_5
 from facefusion.face_masker import create_area_mask, create_box_mask, create_occlusion_mask, create_region_mask
-from facefusion.face_selector import select_faces
+from facefusion.face_selector import select_target_face_set
 from facefusion.filesystem import get_file_name, in_directory, is_image, is_video, resolve_file_paths, resolve_relative_path
 from facefusion.processors.modules.deep_swapper import choices as deep_swapper_choices
 from facefusion.processors.modules.deep_swapper.types import DeepSwapperInputs, DeepSwapperMorph
@@ -439,9 +439,9 @@ def process_frame(inputs : DeepSwapperInputs) -> ProcessorOutputs:
 	temp_vision_mask = inputs.get('temp_vision_mask')
 
 	target_vision_frame = get_middle(target_vision_frames)
-	_, target_faces = select_faces(reference_vision_frames, source_vision_frames, target_vision_frames)
+	target_face_set = select_target_face_set(reference_vision_frames, source_vision_frames, target_vision_frames)
 
-	if target_faces:
+	for target_faces in target_face_set.values():
 		for target_face in target_faces:
 			target_face = scale_face(target_face, target_vision_frame, temp_vision_frame)
 			temp_vision_frame = swap_face(target_face, temp_vision_frame)
