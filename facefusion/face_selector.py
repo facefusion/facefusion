@@ -24,14 +24,14 @@ def select_target_face_set(reference_vision_frames : List[VisionFrame], source_v
 	else:
 		target_faces = get_static_faces([ get_middle(target_vision_frames) ])
 
-	if face_selector_mode == 'many':
-		target_face_set[0] = sort_and_filter_faces(source_faces, target_faces)
-
 	if face_selector_mode == 'one':
 		target_face = get_one_face(sort_and_filter_faces(source_faces, target_faces))
 
 		if target_face:
 			target_face_set[0] = [ target_face ]
+
+	if face_selector_mode == 'many':
+		target_face_set[0] = sort_and_filter_faces(source_faces, target_faces)
 
 	if face_selector_mode == 'reference':
 		reference_lanes = []
@@ -47,12 +47,12 @@ def select_target_face_set(reference_vision_frames : List[VisionFrame], source_v
 
 		for target_face in target_faces:
 			match_lanes = []
-			temp_match_distance = reference_match_distance
+			match_distance = reference_match_distance
 
 			for reference_lane, reference_face in zip(reference_lanes, reference_faces):
-				if compare_faces(target_face, reference_face, temp_match_distance):
+				if compare_faces(target_face, reference_face, match_distance):
 					match_lanes.append(reference_lane)
-					temp_match_distance = calculate_face_distance(target_face, reference_face)
+					match_distance = calculate_face_distance(target_face, reference_face)
 
 			if match_lanes:
 				target_face_set.setdefault(get_last(match_lanes), []).append(target_face)
