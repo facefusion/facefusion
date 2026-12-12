@@ -132,9 +132,9 @@ def find_match_faces(reference_faces : List[Face], target_faces : List[Face], fa
 
 	for reference_face in reference_faces:
 		if reference_face:
-			for index, target_face in enumerate(target_faces):
+			for target_face in target_faces:
 				if compare_faces(target_face, reference_face, face_distance):
-					match_faces.append(target_faces[index])
+					match_faces.append(target_face)
 
 	return match_faces
 
@@ -224,6 +224,7 @@ def filter_faces_by_gender(faces : List[Face], gender : Gender) -> List[Face]:
 	for face in faces:
 		if face.gender == gender:
 			filter_faces.append(face)
+
 	return filter_faces
 
 
@@ -234,6 +235,7 @@ def filter_faces_by_age(faces : List[Face], face_selector_age_start : int, face_
 	for face in faces:
 		if set(face.age) & set(age):
 			filter_faces.append(face)
+
 	return filter_faces
 
 
@@ -243,4 +245,5 @@ def filter_faces_by_race(faces : List[Face], race : Race) -> List[Face]:
 	for face in faces:
 		if face.race == race:
 			filter_faces.append(face)
+
 	return filter_faces
