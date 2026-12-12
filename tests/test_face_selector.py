@@ -8,7 +8,7 @@ from facefusion import face_aligner, face_classifier, face_detector, face_recogn
 from facefusion.common_helper import get_first
 from facefusion.download import conditional_download
 from facefusion.face_creator import get_static_faces
-from facefusion.face_selector import calculate_face_distance, collect_face_pointers, compare_faces, decode_face_pointer_set, decode_face_pointers, filter_faces_by_age, filter_faces_by_gender, filter_faces_by_race, find_match_faces, select_target_faces, sort_and_filter_faces, sort_faces_by_order
+from facefusion.face_selector import calculate_face_distance, collect_face_pointers, compare_faces, decode_face_pointer_set, decode_face_pointers, filter_faces_by_age, filter_faces_by_gender, filter_faces_by_race, find_match_faces, select_target_face_set, sort_and_filter_faces, sort_faces_by_order
 from facefusion.types import Face
 from facefusion.vision import read_static_image
 from tests.assert_helper import get_test_example_file, get_test_examples_directory
@@ -150,26 +150,26 @@ def create_faces() -> List[Face]:
 	]
 
 
-def test_select_target_faces() -> None:
+def test_select_target_face_set() -> None:
 	source_vision_frame = read_static_image(get_test_example_file('source.jpg'))
 	target_vision_frame = read_static_image(get_test_example_file('target-240p.jpg'))
 	reference_vision_frame = numpy.hstack([ cv2.resize(source_vision_frame, (226, 226)), target_vision_frame ])
 
 	state_manager.set_item('face_selector_mode', 'many')
 
-	target_face_set = select_target_faces([], [], [ reference_vision_frame ])
+	target_face_set = select_target_face_set([], [], [ reference_vision_frame ])
 
 	assert list(target_face_set.keys()) == [ 0 ]
 	assert len(target_face_set.get(0)) == 2
 
 	state_manager.set_item('face_selector_mode', 'one')
 
-	assert len(select_target_faces([], [], [ reference_vision_frame ]).get(0)) == 1
+	assert len(select_target_face_set([], [], [ reference_vision_frame ]).get(0)) == 1
 
 	state_manager.set_item('face_selector_mode', 'reference')
 	state_manager.set_item('face_selector_maps', [ '0:0 to 0', '1:1 to 1' ])
 
-	target_face_set = select_target_faces([ source_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ])
+	target_face_set = select_target_face_set([ source_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ])
 
 	assert list(target_face_set.keys()) == [ 0, 1 ]
 	assert compare_faces(get_first(target_face_set.get(0)), get_first(get_static_faces([ source_vision_frame ])), 0.3) is True
@@ -177,7 +177,7 @@ def test_select_target_faces() -> None:
 
 	state_manager.set_item('reference_match_distance', 1.0)
 
-	target_face_set = select_target_faces([ source_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ])
+	target_face_set = select_target_face_set([ source_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ])
 
 	assert len(target_face_set.get(0)) == 1
 	assert len(target_face_set.get(1)) == 1
@@ -185,19 +185,19 @@ def test_select_target_faces() -> None:
 	state_manager.set_item('reference_match_distance', 0.3)
 	state_manager.set_item('face_selector_maps', [ '0:0 0:1 to 0' ])
 
-	assert len(select_target_faces([ reference_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ]).get(0)) == 2
+	assert len(select_target_face_set([ reference_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ]).get(0)) == 2
 
 	state_manager.set_item('face_selector_maps', [ '0:0 to 0 1' ])
 
-	assert list(select_target_faces([ reference_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ]).keys()) == [ 0 ]
+	assert list(select_target_face_set([ reference_vision_frame, reference_vision_frame ], [], [ reference_vision_frame ]).keys()) == [ 0 ]
 
 	state_manager.set_item('face_selector_maps', [ '0:2 to 0' ])
 
-	assert select_target_faces([ reference_vision_frame ], [], [ reference_vision_frame ]) == {}
+	assert select_target_face_set([ reference_vision_frame ], [], [ reference_vision_frame ]) == {}
 
 	state_manager.set_item('face_selector_maps', [ '0:1' ])
 
-	assert select_target_faces([ reference_vision_frame ], [], [ reference_vision_frame ]) == {}
+	assert select_target_face_set([ reference_vision_frame ], [], [ reference_vision_frame ]) == {}
 
 	state_manager.clear_item('face_selector_mode')
 	state_manager.clear_item('face_selector_maps')

@@ -10,7 +10,7 @@ from facefusion.face_tracker import track_faces
 from facefusion.types import Distance, Face, FacePointer, FacePointerSet, FaceSelectorOrder, Gender, Map, Race, Score, TargetFaceSet, VisionFrame
 
 
-def select_target_faces(reference_vision_frames : List[VisionFrame], source_vision_frames : List[VisionFrame], target_vision_frames : List[VisionFrame]) -> TargetFaceSet:
+def select_target_face_set(reference_vision_frames : List[VisionFrame], source_vision_frames : List[VisionFrame], target_vision_frames : List[VisionFrame]) -> TargetFaceSet:
 	face_tracker_score = state_manager.get_item('face_tracker_score')
 	face_selector_mode = state_manager.get_item('face_selector_mode')
 	reference_match_distance = state_manager.get_item('reference_match_distance')

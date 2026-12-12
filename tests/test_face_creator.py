@@ -113,7 +113,7 @@ def test_average_face_geometry() -> None:
 	face_previous = face_previous._replace(bounding_box = numpy.array([ 0, 0, 10, 10 ]))
 	face_next = face_next._replace(bounding_box = numpy.array([ 80, 80, 90, 90 ]))
 
-	assert average_face_geometry([face_previous, face_next], 0.5).bounding_box.tolist() == [40.0, 40.0, 50.0, 50.0]
-	assert average_face_geometry([face_previous, face_next], 0.5).angle == face_next.angle
-	assert average_face_geometry([face_previous, face_next], 0.5).embedding is face_next.embedding
-	assert average_face_geometry([face_previous, face_next], 0.25).embedding is face_previous.embedding
+	assert average_face_geometry([ face_previous, face_next ], 0.5).bounding_box.tolist() == [ 40.0, 40.0, 50.0, 50.0 ]
+	assert average_face_geometry([ face_previous, face_next ], 0.5).angle == face_next.angle
+	assert average_face_geometry([ face_previous, face_next ], 0.5).embedding is face_next.embedding
+	assert average_face_geometry([ face_previous, face_next ], 0.25).embedding is face_previous.embedding

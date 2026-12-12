@@ -16,7 +16,7 @@ from facefusion.execution import has_execution_provider
 from facefusion.face_creator import get_one_face, get_static_faces, scale_face
 from facefusion.face_helper import paste_back, warp_face_by_face_landmark_5
 from facefusion.face_masker import create_area_mask, create_box_mask, create_occlusion_mask, create_region_mask
-from facefusion.face_selector import decode_face_pointer_set, extract_source_face, select_target_faces
+from facefusion.face_selector import decode_face_pointer_set, extract_source_face, select_target_face_set
 from facefusion.filesystem import filter_image_paths, has_image, in_directory, is_image, is_video, resolve_relative_path
 from facefusion.model_helper import get_static_model_initializer
 from facefusion.normalizer import normalize_maps
@@ -845,7 +845,7 @@ def process_frame(inputs : FaceSwapperInputs) -> ProcessorOutputs:
 
 	source_vision_frame = get_first(source_vision_frames)
 	target_vision_frame = get_middle(target_vision_frames)
-	target_face_set = select_target_faces(reference_vision_frames, source_vision_frames, target_vision_frames)
+	target_face_set = select_target_face_set(reference_vision_frames, source_vision_frames, target_vision_frames)
 	face_swapper_pointer_set = decode_face_pointer_set(state_manager.get_item('face_swapper_maps'))
 
 	for lane, source_face_pointers in face_swapper_pointer_set.items():
