@@ -22,7 +22,7 @@ def normalize_argument_value(key : StateKey, value : StateValue) -> StateValue:
 	if key in [ 'face_detector_margin', 'face_mask_padding' ]:
 		return normalize_space(value)
 
-	if key == 'face_selector_maps':
+	if key in [ 'face_selector_maps', 'face_swapper_maps' ]:
 		return normalize_maps(value)
 
 	return value

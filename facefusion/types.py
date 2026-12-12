@@ -278,11 +278,7 @@ FacePointer = TypedDict('FacePointer',
 	'face_position' : int
 })
 FacePointerSet : TypeAlias = Dict[int, List[FacePointer]]
-FaceSelectorMap = TypedDict('FaceSelectorMap',
-{
-	'source_face_pointers' : List[FacePointer],
-	'reference_face_pointers' : List[FacePointer]
-})
+TargetFaceSet : TypeAlias = Dict[int, List[Face]]
 FaceOccluderModel = Literal['many', 'xseg_1', 'xseg_2', 'xseg_3']
 FaceParserModel = Literal['bisenet_resnet_18', 'bisenet_resnet_34']
 FaceMaskType = Literal['box', 'occlusion', 'area', 'region']
@@ -646,9 +642,9 @@ StateKey = Literal\
 	'face_selector_race',
 	'face_selector_age_start',
 	'face_selector_age_end',
-	'face_selector_maps',
 	'reference_match_distance',
 	'reference_group_distance',
+	'face_selector_maps',
 	'face_tracker_score',
 	'face_occluder_model',
 	'face_parser_model',
@@ -724,9 +720,9 @@ State = TypedDict('State',
 	'face_selector_gender' : FaceSelectorGender,
 	'face_selector_age_start' : int,
 	'face_selector_age_end' : int,
-	'face_selector_maps' : List[Map],
 	'reference_match_distance' : Distance,
 	'reference_group_distance' : Distance,
+	'face_selector_maps' : List[Map],
 	'face_tracker_score' : Score,
 	'face_occluder_model' : FaceOccluderModel,
 	'face_parser_model' : FaceParserModel,

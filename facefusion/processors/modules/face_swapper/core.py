@@ -16,9 +16,10 @@ from facefusion.execution import has_execution_provider
 from facefusion.face_creator import get_one_face, get_static_faces, scale_face
 from facefusion.face_helper import paste_back, warp_face_by_face_landmark_5
 from facefusion.face_masker import create_area_mask, create_box_mask, create_occlusion_mask, create_region_mask
-from facefusion.face_selector import select_faces
+from facefusion.face_selector import decode_face_pointer_set, extract_source_face, select_target_faces
 from facefusion.filesystem import filter_image_paths, has_image, in_directory, is_image, is_video, resolve_relative_path
 from facefusion.model_helper import get_static_model_initializer
+from facefusion.normalizer import normalize_maps
 from facefusion.processors.modules.face_swapper import choices as face_swapper_choices
 from facefusion.processors.modules.face_swapper.types import FaceSwapperInputs
 from facefusion.processors.pixel_boost import explode_pixel_boost, implode_pixel_boost
@@ -585,6 +586,14 @@ def register_args(program : ArgumentParser) -> None:
 					type = float,
 					default = config.get_float_value('processors.face_swapper', 'face_swapper_weight', '0.5'),
 					choices = face_swapper_choices.face_swapper_weight_range
+				),
+				group_processors.add_argument(
+					'--face-swapper-map',
+					help = translator.get('help.map', __package__),
+					type = str,
+					default = [ config.get_str_value('processors.face_swapper', 'face_swapper_maps', '0:0 to 0') ],
+					nargs = '+',
+					dest = 'face_swapper_maps'
 				)
 			],
 			scopes = [ 'api', 'cli' ],
@@ -596,6 +605,7 @@ def apply_args(args : Args, apply_state_item : ApplyStateItem) -> None:
 	apply_state_item('face_swapper_model', args.get('face_swapper_model'))
 	apply_state_item('face_swapper_pixel_boost', args.get('face_swapper_pixel_boost'))
 	apply_state_item('face_swapper_weight', args.get('face_swapper_weight'))
+	apply_state_item('face_swapper_maps', normalize_maps(args.get('face_swapper_maps')))
 
 
 def get_common_modules() -> List[ModuleType]:
@@ -835,15 +845,19 @@ def process_frame(inputs : FaceSwapperInputs) -> ProcessorOutputs:
 
 	source_vision_frame = get_first(source_vision_frames)
 	target_vision_frame = get_middle(target_vision_frames)
-	source_faces, target_faces = select_faces(reference_vision_frames, source_vision_frames, target_vision_frames)
+	target_face_set = select_target_faces(reference_vision_frames, source_vision_frames, target_vision_frames)
+	face_swapper_pointer_set = decode_face_pointer_set(state_manager.get_item('face_swapper_maps'))
 
-	for source_face, target_face in zip(source_faces, target_faces):
+	for lane, source_face_pointers in face_swapper_pointer_set.items():
+		source_face = extract_source_face(source_vision_frames, source_face_pointers)
+
 		if source_face:
-			target_face = scale_face(target_face, target_vision_frame, temp_vision_frame)
+			for target_face in target_face_set.get(lane, []):
+				target_face = scale_face(target_face, target_vision_frame, temp_vision_frame)
 
-			if get_model_options().get('type') in [ 'blendswap', 'uniface' ]:
-				source_vision_frame = find_vision_frame(source_face, source_vision_frames)
+				if get_model_options().get('type') in [ 'blendswap', 'uniface' ]:
+					source_vision_frame = find_vision_frame(source_face, source_vision_frames)
 
-			temp_vision_frame = swap_face(source_face, target_face, source_vision_frame, temp_vision_frame)
+				temp_vision_frame = swap_face(source_face, target_face, source_vision_frame, temp_vision_frame)
 
 	return temp_vision_frame, temp_vision_mask

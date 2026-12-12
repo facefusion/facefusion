@@ -1,6 +1,6 @@
 from typing import Dict, List, Literal, TypeAlias, TypedDict
 
-from facefusion.types import Mask, VisionFrame
+from facefusion.types import Map, Mask, VisionFrame
 
 FaceSwapperInputs = TypedDict('FaceSwapperInputs',
 {
@@ -21,5 +21,6 @@ State = TypedDict('State',
 {
 	'face_swapper_model' : FaceSwapperModel,
 	'face_swapper_pixel_boost' : str,
-	'face_swapper_weight' : FaceSwapperWeight
+	'face_swapper_weight' : FaceSwapperWeight,
+	'face_swapper_maps' : List[Map]
 })
