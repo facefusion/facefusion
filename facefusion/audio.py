@@ -94,7 +94,10 @@ def create_empty_audio_frame() -> AudioFrame:
 def prepare_audio(audio : Audio) -> Audio:
 	if audio.ndim > 1:
 		audio = numpy.mean(audio, axis = 1)
-	audio = audio / numpy.max(numpy.abs(audio), axis = 0)
+	if audio.size > 0:
+		max_amplitude = numpy.max(numpy.abs(audio), axis = 0)
+		if max_amplitude > 0:
+			audio = audio / max_amplitude
 	audio = scipy.signal.lfilter([ 1.0, -0.97 ], [ 1.0 ], audio)
 	return audio
 
