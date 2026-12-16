@@ -104,6 +104,7 @@ def create_server() -> uvicorn.Server:
 		create_api(),
 		host = state_manager.get_item('api_host'),
 		port = state_manager.get_item('api_port'),
+		loop = 'zuvloop',
 		limit_concurrency = state_manager.get_item('api_session_limit') * 8,
 		ws_max_size = 8 * 1024 * 1024,
 		ws_max_queue = 8,
@@ -135,6 +136,7 @@ def start_server(server : uvicorn.Server) -> ErrorCode:
 
 	if server.should_exit:
 		return 0
+
 	return 1
 
 

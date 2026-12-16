@@ -32,7 +32,7 @@ def test_destroy_video(video_codec : VideoCodec, payload_type : int) -> None:
 
 		assert destroy_video() is True
 
-		process_thread.join(timeout = 10)
+		process_thread.join(timeout = 5)
 
 		assert process_thread.is_alive() is False
 
