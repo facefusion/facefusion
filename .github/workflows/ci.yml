@@ -30,7 +30,7 @@ jobs:
     uses: actions/checkout@v4
   - name: Set up FFmpeg
     if: runner.os == 'macOS'
-    run: brew install ffmpeg
+    run: brew install ffmpeg-full
   - name: Set up FFmpeg
     if: runner.os == 'Linux'
     run: sudo apt-get install ffmpeg --yes
@@ -58,7 +58,7 @@ jobs:
     uses: actions/checkout@v4
   - name: Set up FFmpeg
     if: runner.os == 'macOS'
-    run: brew install ffmpeg
+    run: brew install ffmpeg-full
   - name: Set up FFmpeg
     if: runner.os == 'Linux'
     run: sudo apt-get install ffmpeg --yes
