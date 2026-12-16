@@ -134,12 +134,10 @@ def convert_color_space(color_space : ColorSpace) -> List[Command]:
 def select_media_range(frame_start : int, frame_end : int, media_fps : Fps) -> List[Command]:
 	commands = []
 
-	if media_fps:
-		if isinstance(frame_start, int):
-			commands.extend([ '-ss', str(frame_start / media_fps) ])
-		if isinstance(frame_end, int):
-			commands.extend([ '-to', str(frame_end / media_fps) ])
-
+	if isinstance(frame_start, int):
+		commands.extend([ '-ss', str(frame_start / media_fps) ])
+	if isinstance(frame_end, int):
+		commands.extend([ '-to', str(frame_end / media_fps) ])
 	return commands
 
 

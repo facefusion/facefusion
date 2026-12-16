@@ -118,7 +118,7 @@ def test_extract_frames() -> None:
 		(get_test_example_file('target-240p-60fps.mp4'), 224, 648, 212, 55, 250),
 		(get_test_example_file('target-240p-60fps.mp4'), 124, 224, 50, 55, 250),
 		(get_test_example_file('target-240p-60fps.mp4'), 0, 100, 50, 55, 250),
-		(get_test_example_file('target-240p-smpte2084.mp4'), 0, 1, 1, 32, 190)
+		(get_test_example_file('target-240p-smpte2084.mp4'), 0, 1, 1, 32, 180)
 	]
 
 	for target_path, trim_frame_start, trim_frame_end, frame_total, frame_std, frame_max in test_set:
