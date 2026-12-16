@@ -35,7 +35,7 @@ jobs:
     run: sudo apt-get install ffmpeg --yes
   - name: Set up FFmpeg
     if: runner.os == 'Windows'
-    run: winget install Gyan.FFmpeg --accept-source-agreements --accept-package-agreements
+    run: choco install ffmpeg
   - name: Set up Python 3.12
     uses: actions/setup-python@v5
     with:
