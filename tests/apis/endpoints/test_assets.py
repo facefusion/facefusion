@@ -10,12 +10,16 @@ from starlette.testclient import TestClient
 from facefusion import face_aligner, face_classifier, face_detector, face_recognizer, ffmpeg, ffmpeg_builder, metadata, process_manager, session_context, session_manager, state_manager
 from facefusion.apis import asset_store
 from facefusion.apis.core import create_api
+from facefusion.common_helper import is_windows
 from facefusion.download import conditional_download
 from tests.assert_helper import get_test_example_file, get_test_examples_directory, get_test_jobs_directory
 
 
 @pytest.fixture(scope = 'module', autouse = True)
 def before_all() -> None:
+	if is_windows():
+		os.environ['PATH'] = os.path.join(os.getenv('ChocolateyInstall'), 'lib', 'ffmpeg', 'tools', 'ffmpeg', 'bin') + os.pathsep + os.getenv('PATH')
+
 	state_manager.init()
 	state_manager.init_item('api_upload_limit', 512)
 	state_manager.init_item('execution_device_ids', [ 0 ])
