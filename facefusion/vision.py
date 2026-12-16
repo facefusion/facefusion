@@ -246,8 +246,8 @@ def fit_contain_frame(vision_frame : VisionFrame, resolution : Resolution) -> Vi
 	contain_width, contain_height = resolution
 	height, width = vision_frame.shape[:2]
 	scale = min(contain_height / height, contain_width / width)
-	new_width = int(width * scale)
-	new_height = int(height * scale)
+	new_width = max(1, round(width * scale))
+	new_height = max(1, round(height * scale))
 	start_x = max(0, (contain_width - new_width) // 2)
 	start_y = max(0, (contain_height - new_height) // 2)
 	end_x = max(0, contain_width - new_width - start_x)
@@ -261,8 +261,8 @@ def fit_cover_frame(vision_frame : VisionFrame, resolution : Resolution) -> Visi
 	cover_width, cover_height = resolution
 	height, width = vision_frame.shape[:2]
 	scale = max(cover_width / width, cover_height / height)
-	new_width = int(width * scale)
-	new_height = int(height * scale)
+	new_width = round(width * scale)
+	new_height = round(height * scale)
 	start_x = max(0, (new_width - cover_width) // 2)
 	start_y = max(0, (new_height - cover_height) // 2)
 	end_x = min(new_width, start_x + cover_width)

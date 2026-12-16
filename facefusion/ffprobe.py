@@ -42,6 +42,7 @@ def probe_video_entries(video_path : str, entries : List[str]) -> Dict[str, str]
 	commands = ffprobe_builder.chain(
 		ffprobe_builder.select_stream('v:0'),
 		ffprobe_builder.show_stream_entries(entries),
+		ffprobe_builder.show_extra_entries([ 'rotation' ]),
 		ffprobe_builder.format_to_key_value(),
 		ffprobe_builder.set_input(video_path)
 	)
@@ -72,11 +73,11 @@ def extract_audio_metadata(audio_path : str) -> AudioMetadata:
 	audio_entries = probe_audio_entries(audio_path, [ 'sample_rate', 'channels' ])
 	format_entries = probe_format_entries(audio_path, [ 'duration', 'bit_rate' ])
 
-	duration = float(format_entries.get('duration'))
-	sample_rate = int(audio_entries.get('sample_rate'))
+	duration = float(format_entries.get('duration', 0))
+	sample_rate = int(audio_entries.get('sample_rate', 0))
 	frame_total = round(duration * sample_rate)
-	channel_total = int(audio_entries.get('channels'))
-	bit_rate = int(format_entries.get('bit_rate'))
+	channel_total = int(audio_entries.get('channels', 0))
+	bit_rate = int(format_entries.get('bit_rate', 0))
 
 	audio_metadata : AudioMetadata =\
 	{
@@ -99,13 +100,17 @@ def extract_video_metadata(video_path : str) -> VideoMetadata:
 	video_entries = probe_video_entries(video_path, [ 'width', 'height', 'avg_frame_rate', 'r_frame_rate', 'color_transfer' ])
 	format_entries = probe_format_entries(video_path, [ 'duration', 'bit_rate' ])
 
-	duration = float(format_entries.get('duration'))
+	duration = float(format_entries.get('duration', 0))
 	fps = extract_video_fps(video_entries)
 	frame_total = round(duration * fps)
-	width = int(video_entries.get('width'))
-	height = int(video_entries.get('height'))
-	bit_rate = int(format_entries.get('bit_rate'))
+	width = int(video_entries.get('width', 0))
+	height = int(video_entries.get('height', 0))
+	bit_rate = int(format_entries.get('bit_rate', 0))
 	color_transfer = video_entries.get('color_transfer', 'unknown')
+
+	if video_entries.get('rotation') in [ '90', '-90' ]:
+		width = int(video_entries.get('height'))
+		height = int(video_entries.get('width'))
 
 	video_metadata : VideoMetadata =\
 	{

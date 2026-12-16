@@ -58,6 +58,35 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 			'mean': [ 0.0, 0.0, 0.0 ],
 			'standard_deviation': [ 1.0, 1.0, 1.0 ]
 		},
+		'ben_3':
+		{
+			'__metadata__':
+			{
+				'vendor': 'PramaLLC',
+				'license': 'MIT',
+				'year': 2026
+			},
+			'hashes':
+			{
+				'background_remover':
+				{
+					'url': resolve_download_url('models-3.10.0', 'ben_3.hash'),
+					'path': resolve_relative_path('../.assets/models/ben_3.hash')
+				}
+			},
+			'sources':
+			{
+				'background_remover':
+				{
+					'url': resolve_download_url('models-3.10.0', 'ben_3.onnx'),
+					'path': resolve_relative_path('../.assets/models/ben_3.onnx')
+				}
+			},
+			'type': 'ben',
+			'size': (1024, 1024),
+			'mean': [ 0.485, 0.456, 0.406 ],
+			'standard_deviation': [ 0.229, 0.224, 0.225 ]
+		},
 		'birefnet_general':
 		{
 			'__metadata__':

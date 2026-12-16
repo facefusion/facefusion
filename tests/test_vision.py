@@ -6,7 +6,7 @@ import pytest
 from facefusion import ffmpeg, ffmpeg_builder, process_manager
 from facefusion.common_helper import is_linux
 from facefusion.download import conditional_download
-from facefusion.vision import calculate_histogram_difference, count_trim_frame_total, count_video_frame_total, detect_image_resolution, detect_video_duration, detect_video_fps, detect_video_resolution, match_frame_color, normalize_resolution, pack_resolution, predict_video_frame_total, read_image, read_video_frame, resolve_extract_frame_number, resolve_target_frame_number, restrict_image_resolution, restrict_trim_frame, restrict_video_fps, restrict_video_resolution, scale_resolution, select_video_frames, unpack_resolution, write_image
+from facefusion.vision import calculate_histogram_difference, count_trim_frame_total, count_video_frame_total, detect_image_resolution, detect_video_duration, detect_video_fps, detect_video_resolution, fit_contain_frame, fit_cover_frame, match_frame_color, normalize_resolution, pack_resolution, predict_video_frame_total, read_image, read_video_frame, resolve_extract_frame_number, resolve_target_frame_number, restrict_image_resolution, restrict_trim_frame, restrict_video_fps, restrict_video_resolution, scale_resolution, select_video_frames, unpack_resolution, write_image
 from .helper import get_test_example_file, get_test_examples_directory, get_test_output_file, prepare_test_output_directory
 
 
@@ -251,6 +251,35 @@ def test_pack_resolution() -> None:
 def test_unpack_resolution() -> None:
 	assert unpack_resolution('0x0') == (0, 0)
 	assert unpack_resolution('2x2') == (2, 2)
+
+
+def test_fit_contain_frame() -> None:
+	vision_frame = numpy.full((100, 200, 3), 255, numpy.uint8)
+	resolution = (100, 100)
+
+	assert fit_contain_frame(vision_frame, resolution).shape == (100, 100, 3)
+	assert fit_contain_frame(vision_frame, resolution)[0, 50].tolist() == [ 0, 0, 0 ]
+	assert fit_contain_frame(vision_frame, resolution)[50, 50].tolist() == [ 255, 255, 255 ]
+
+	vision_frame = numpy.full((154, 308, 3), 255, numpy.uint8)
+
+	assert fit_contain_frame(vision_frame, (640, 320)).shape == (320, 640, 3)
+	assert fit_contain_frame(vision_frame, (640, 320))[319, 639].tolist() == [ 255, 255, 255 ]
+
+
+def test_fit_cover_frame() -> None:
+	vision_frame = numpy.full((100, 20, 3), 255, numpy.uint8)
+	vision_frame = numpy.pad(vision_frame, ((0, 0), (90, 90), (0, 0)))
+	resolution = (100, 100)
+
+	assert fit_cover_frame(vision_frame, resolution).shape == (100, 100, 3)
+	assert fit_cover_frame(vision_frame, resolution)[50, 50].tolist() == [ 255, 255, 255 ]
+	assert fit_cover_frame(vision_frame, resolution)[50, 0].tolist() == [ 0, 0, 0 ]
+
+	vision_frame = numpy.full((154, 308, 3), 255, numpy.uint8)
+
+	assert fit_cover_frame(vision_frame, (640, 320)).shape == (320, 640, 3)
+	assert fit_cover_frame(vision_frame, (640, 320))[319, 639].tolist() == [ 255, 255, 255 ]
 
 
 def test_calc_histogram_difference() -> None:

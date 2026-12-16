@@ -1,8 +1,9 @@
 
+import numpy
 import pytest
 
 from facefusion import ffmpeg, ffmpeg_builder, process_manager
-from facefusion.audio import get_audio_frame, read_static_audio
+from facefusion.audio import get_audio_frame, prepare_audio, read_static_audio
 from facefusion.download import conditional_download
 from .helper import get_test_example_file, get_test_examples_directory
 
@@ -33,3 +34,8 @@ def test_read_static_audio() -> None:
 	assert len(read_static_audio(get_test_example_file('source.mp3'), 25)) == 280
 	assert len(read_static_audio(get_test_example_file('source.wav'), 25)) == 280
 	assert read_static_audio('invalid', 25) is None
+
+
+def test_prepare_audio() -> None:
+	assert prepare_audio(numpy.array([ [ 0, 0 ], [ -4, -4 ] ])).tolist() == [ 0.0, -1.0 ]
+	assert prepare_audio(numpy.zeros((2, 2))).tolist() == [ 0.0, 0.0 ]
