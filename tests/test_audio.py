@@ -1,9 +1,10 @@
 
+import numpy
 import pytest
 from pytest import approx
 
 from facefusion import ffmpeg, ffmpeg_builder, process_manager, state_manager
-from facefusion.audio import detect_audio_duration, get_audio_frame, read_static_audio, restrict_audio_range
+from facefusion.audio import detect_audio_duration, get_audio_frame, prepare_audio, read_static_audio, restrict_audio_range
 from facefusion.download import conditional_download
 from tests.assert_helper import get_test_example_file, get_test_examples_directory
 
@@ -36,6 +37,11 @@ def test_get_audio_frame() -> None:
 	assert get_audio_frame(get_test_example_file('source.mp3'), 25).shape == (80, 16)
 	assert get_audio_frame(get_test_example_file('source.wav'), 25).shape == (80, 16)
 	assert get_audio_frame('invalid', 25) is None
+
+
+def test_prepare_audio() -> None:
+	assert prepare_audio(numpy.array([ [ 0, 0 ], [ -4, -4 ] ])).tolist() == [ 0.0, -1.0 ]
+	assert prepare_audio(numpy.zeros((2, 2))).tolist() == [ 0.0, 0.0 ]
 
 
 def test_detect_audio_duration() -> None:
