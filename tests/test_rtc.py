@@ -4,7 +4,7 @@ import pytest
 
 from facefusion import state_manager
 from facefusion.libraries import datachannel as datachannel_module, opus as opus_module, vpx as vpx_module
-from facefusion.rtc import adapt_receiver_bitrate, add_audio_track, add_video_track, create_peer_connection, create_sdp_answer, create_sdp_offer, delete_peer, get_payload_type, handle_sender_bitrate, send_audio, send_video, set_remote_description, wire_sender_bitrate
+from facefusion.rtc import adapt_receiver_bitrate, add_audio_track, add_video_track, create_peer_connection, create_sdp_answer, create_sdp_offer, delete_peer, delete_tracks, get_payload_type, handle_sender_bitrate, send_audio, send_video, set_remote_description, wire_sender_bitrate
 from facefusion.types import RtcPeer, VideoCodec
 
 
@@ -150,6 +150,9 @@ def test_delete_peer() -> None:
 	delete_peer(rtc_peer)
 
 	assert datachannel_library.rtcDeletePeerConnection(peer_connection) == -1
+
+	delete_tracks(rtc_peer)
+
 	assert datachannel_library.rtcDeleteTrack(video_sender_track) == -1
 	assert datachannel_library.rtcDeleteTrack(video_receiver_track) == -1
 	assert datachannel_library.rtcDeleteTrack(audio_sender_track) == -1

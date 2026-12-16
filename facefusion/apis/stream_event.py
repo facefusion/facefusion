@@ -17,6 +17,9 @@ def create_receive_event(track : int, frame_handler : FrameHandler) -> threading
 	receive_event.frame_callback = frame_callback  # type: ignore[attr-defined]
 	receive_event.close_callback = close_callback  # type: ignore[attr-defined]
 
+	if datachannel_library.rtcIsClosed(track):
+		receive_event.set()
+
 	return receive_event
 
 

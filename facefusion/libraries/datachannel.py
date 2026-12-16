@@ -201,6 +201,9 @@ def init_ctypes(library : ctypes.CDLL) -> ctypes.CDLL:
 	library.rtcIsOpen.argtypes = [ ctypes.c_int ]
 	library.rtcIsOpen.restype = ctypes.c_bool
 
+	library.rtcIsClosed.argtypes = [ ctypes.c_int ]
+	library.rtcIsClosed.restype = ctypes.c_bool
+
 	library.rtcChainRtcpNackResponder.argtypes = [ ctypes.c_int, ctypes.c_uint ]
 	library.rtcChainRtcpNackResponder.restype = ctypes.c_int
 

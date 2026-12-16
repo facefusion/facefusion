@@ -185,6 +185,8 @@ def process_video(rtc_peer : RtcPeer) -> None:
 		video_encoder_thread.join()
 		video_executor.shutdown(wait = True)
 
+	rtc.delete_tracks(rtc_peer)
+
 	if rtc_manager.get_peer() is rtc_peer:
 		rtc_manager.delete_peer()
 
