@@ -6,11 +6,11 @@ from facefusion.types import Color, Fps, Map, Space
 def normalize_color(color : Any) -> Optional[Color]:
 	if isinstance(color, (list, tuple)):
 		if color and len(color) == 1:
-			return tuple([ color[0], color[0], color[0], 255 ])
+			return color[0], color[0], color[0], 255
 		if color and len(color) == 2:
-			return tuple([ color[0], color[1], color[0], 255 ])
+			return color[0], color[1], color[0], 255
 		if color and len(color) == 3:
-			return tuple([ color[0], color[1], color[2], 255 ])
+			return color[0], color[1], color[2], 255
 		if color and len(color) == 4:
 			return tuple(color)
 	return None
