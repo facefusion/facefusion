@@ -57,6 +57,8 @@ def before_all() -> None:
 			ffmpeg_builder.chain(
 				ffmpeg_builder.set_input(get_test_example_file('source.mp3')),
 				ffmpeg_builder.set_input(get_test_example_file('target-240p.mp4')),
+				ffmpeg_builder.select_media_stream('1:v:0'),
+				ffmpeg_builder.select_media_stream('0:a:0'),
 				ffmpeg_builder.set_audio_sample_rate(16000),
 				ffmpeg_builder.set_output(get_test_example_file('target-240p-16khz.' + output_video_format))
 			)
@@ -66,6 +68,8 @@ def before_all() -> None:
 		ffmpeg_builder.chain(
 			ffmpeg_builder.set_input(get_test_example_file('source.mp3')),
 			ffmpeg_builder.set_input(get_test_example_file('target-240p.mp4')),
+			ffmpeg_builder.select_media_stream('1:v:0'),
+			ffmpeg_builder.select_media_stream('0:a:0'),
 			ffmpeg_builder.set_audio_sample_rate(48000),
 			ffmpeg_builder.set_output(get_test_example_file('target-240p-48khz.mp4'))
 		)
