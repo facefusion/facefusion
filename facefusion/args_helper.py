@@ -84,6 +84,7 @@ def apply_args(args : Args, apply_state_item : ApplyStateItem) -> None:
 	apply_state_item('api_host', args.get('api_host'))
 	apply_state_item('api_port', args.get('api_port'))
 	apply_state_item('api_security_strategy', args.get('api_security_strategy'))
+	apply_state_item('api_discovery_scope', args.get('api_discovery_scope'))
 	apply_state_item('api_session_limit', args.get('api_session_limit'))
 	apply_state_item('api_upload_limit', args.get('api_upload_limit'))
 	apply_state_item('cors_origins', args.get('cors_origins'))
