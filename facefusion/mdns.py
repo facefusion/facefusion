@@ -21,10 +21,11 @@ def create_service_info(announce_address : str) -> ServiceInfo:
 	api_port = state_manager.get_item('api_port')
 	host_name = socket.gethostname().partition('.')[0]
 	service_type = '_facefusion._tcp.local.'
+	service_name = 'FaceFusion ' + str(api_port) + ' ' + host_name
 
 	return ServiceInfo(
 		service_type,
-		'FaceFusion ' + host_name + ' ' + str(api_port) + '.' + service_type,
+		service_name[:63] + '.' + service_type,
 		properties =
 		{
 			'name': 'FaceFusion',

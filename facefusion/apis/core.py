@@ -129,7 +129,7 @@ def start_server(server : uvicorn.Server) -> ErrorCode:
 	)
 	server_thread.start()
 
-	while server_thread.is_alive() and server.started is False:
+	while server_thread.is_alive() and not server.started:
 		server_thread.join(timeout = 0.5)
 
 	if server.started:
