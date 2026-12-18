@@ -90,6 +90,7 @@ def test_create_server() -> None:
 
 def test_start_server() -> None:
 	server_mock = Mock()
+	server_mock.started = True
 	server_mock.should_exit = True
 
 	with patch('facefusion.apis.core.signal.signal') as signal_mock:
@@ -106,9 +107,11 @@ def test_start_server() -> None:
 			assert mdns_mock.call_count == 1
 			assert mdns_mock.return_value.close.call_count == 1
 
+			server_mock.started = False
 			server_mock.should_exit = False
 
 			assert start_server(server_mock) == 1
+			assert mdns_mock.call_count == 1
 
 
 def test_stop_server() -> None:

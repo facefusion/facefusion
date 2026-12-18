@@ -128,12 +128,17 @@ def start_server(server : uvicorn.Server) -> ErrorCode:
 		args = (server.run,)
 	)
 	server_thread.start()
-	responder = mdns.create_responder()
 
-	while server_thread.is_alive():
+	while server_thread.is_alive() and server.started is False:
 		server_thread.join(timeout = 0.5)
 
-	responder.close()
+	if server.started:
+		responder = mdns.create_responder()
+
+		while server_thread.is_alive():
+			server_thread.join(timeout = 0.5)
+
+		responder.close()
 
 	rtc_manager.destroy_all()
 
