@@ -961,6 +961,12 @@ def create_api_program() -> ArgumentParser:
 		choices = facefusion.choices.api_security_strategies
 	)
 	group_api.add_argument(
+		'--api-discovery-scope',
+		help = translator.get('help.api_discovery_scope'),
+		default = config.get_str_value('api', 'api_discovery_scope', 'network'),
+		choices = facefusion.choices.api_discovery_scopes
+	)
+	group_api.add_argument(
 		'--api-session-limit',
 		help = translator.get('help.api_session_limit'),
 		type = int,

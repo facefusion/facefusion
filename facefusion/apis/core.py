@@ -12,7 +12,7 @@ from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.routing import Route, WebSocketRoute
 
-from facefusion import content_analyser, process_manager, rtc_manager, state_manager
+from facefusion import content_analyser, mdns, process_manager, rtc_manager, state_manager
 from facefusion.apis.endpoints.assets import delete_asset, delete_assets, get_asset, get_assets, upload_assets
 from facefusion.apis.endpoints.capabilities import get_capabilities
 from facefusion.apis.endpoints.jobs import create_job, create_step, delete_job, delete_jobs, delete_step, get_job, get_jobs, update_job, update_jobs
@@ -129,8 +129,16 @@ def start_server(server : uvicorn.Server) -> ErrorCode:
 	)
 	server_thread.start()
 
-	while server_thread.is_alive():
+	while server_thread.is_alive() and server.started is False:
 		server_thread.join(timeout = 0.5)
+
+	if server.started:
+		responder = mdns.create_responder()
+
+		while server_thread.is_alive():
+			server_thread.join(timeout = 0.5)
+
+		responder.close()
 
 	rtc_manager.destroy_all()
 

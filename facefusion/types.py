@@ -583,6 +583,7 @@ DownloadSet : TypeAlias = Dict[str, Download]
 
 VideoMemoryStrategy = Literal['strict', 'moderate', 'tolerant']
 ApiSecurityStrategy = Literal['strict', 'moderate']
+ApiDiscoveryScope = Literal['machine', 'network']
 
 CorsOrigin : TypeAlias = str
 
@@ -683,6 +684,7 @@ StateKey = Literal\
 	'api_port',
 	'api_key',
 	'api_security_strategy',
+	'api_discovery_scope',
 	'api_session_limit',
 	'api_upload_limit',
 	'cors_origins',
@@ -761,6 +763,7 @@ State = TypedDict('State',
 	'api_port' : int,
 	'api_key' : str,
 	'api_security_strategy' : ApiSecurityStrategy,
+	'api_discovery_scope' : ApiDiscoveryScope,
 	'api_session_limit' : int,
 	'api_upload_limit' : int,
 	'cors_origins' : List[CorsOrigin],

@@ -158,6 +158,7 @@ LOCALES : Locales =\
 			'api_host': 'specify the API host',
 			'api_port': 'specify the API port',
 			'api_security_strategy': 'specify the API security strategy used for sanitizing uploaded assets',
+			'api_discovery_scope': 'specify the API discovery scope used to announce on the machine (loopback) or the network',
 			'api_session_limit': 'specify the maximum amount of concurrent sessions',
 			'api_upload_limit': 'specify the maximum size of an upload',
 			'cors_origins': 'specify the CORS origins',

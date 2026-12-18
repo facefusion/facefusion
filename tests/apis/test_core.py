@@ -90,22 +90,28 @@ def test_create_server() -> None:
 
 def test_start_server() -> None:
 	server_mock = Mock()
+	server_mock.started = True
 	server_mock.should_exit = True
 
 	with patch('facefusion.apis.core.signal.signal') as signal_mock:
-		assert start_server(server_mock) == 0
+		with patch('facefusion.mdns.create_responder') as mdns_mock:
+			assert start_server(server_mock) == 0
 
-		sigint_call, sigterm_call = signal_mock.call_args_list
+			sigint_call, sigterm_call = signal_mock.call_args_list
 
-		assert sigint_call.args[0] == signal.SIGINT
-		assert sigint_call.args[1].func is stop_server
-		assert sigterm_call.args[0] == signal.SIGTERM
-		assert sigterm_call.args[1].func is stop_server
-		assert server_mock.run.call_count == 1
+			assert sigint_call.args[0] == signal.SIGINT
+			assert sigint_call.args[1].func is stop_server
+			assert sigterm_call.args[0] == signal.SIGTERM
+			assert sigterm_call.args[1].func is stop_server
+			assert server_mock.run.call_count == 1
+			assert mdns_mock.call_count == 1
+			assert mdns_mock.return_value.close.call_count == 1
 
-		server_mock.should_exit = False
+			server_mock.started = False
+			server_mock.should_exit = False
 
-		assert start_server(server_mock) == 1
+			assert start_server(server_mock) == 1
+			assert mdns_mock.call_count == 1
 
 
 def test_stop_server() -> None:
