@@ -7,7 +7,7 @@ from onnxruntime import InferenceSession
 
 from facefusion import content_analyser, session_context, state_manager, store_creator
 from facefusion.execution import resolve_cache_path
-from facefusion.inference_manager import INFERENCE_POOL_STORE, clear, get_inference_pool, init, resolve_static_inference_providers
+from facefusion.inference_manager import INFERENCE_POOL_STORE, clear, get_inference_pool, init, resolve_inference_providers
 
 
 @pytest.fixture(scope = 'module', autouse = True)
@@ -102,20 +102,23 @@ def test_clear() -> None:
 	assert store_creator.get_content(INFERENCE_POOL_STORE, 'session-a') == {}
 
 
-def test_resolve_static_inference_providers(override_module : SimpleNamespace, adjust_module : SimpleNamespace) -> None:
+def test_resolve_inference_providers(override_module : SimpleNamespace, adjust_module : SimpleNamespace) -> None:
 	state_manager.init_item('execution_providers', [ 'coreml' ])
-	resolve_static_inference_providers.cache_clear()
 
 	with patch('facefusion.inference_manager.importlib', Mock(import_module = Mock(return_value = override_module))):
-		inference_providers = resolve_static_inference_providers('override_module', 0)
+		inference_providers = resolve_inference_providers('override_module', 0)
 
 		assert inference_providers == [ ('CoreMLExecutionProvider', { 'ModelFormat': 'MLProgram' }) ]
 
 	with patch('facefusion.inference_manager.importlib', Mock(import_module = Mock(return_value = adjust_module))):
-		inference_providers = resolve_static_inference_providers('adjust_module', 0)
+		inference_providers = resolve_inference_providers('adjust_module', 0)
 
 		assert inference_providers == [ ('CoreMLExecutionProvider', { 'SpecializationStrategy': 'FastPrediction', 'ModelCacheDirectory': resolve_cache_path(), 'ModelFormat': 'MLProgram' }) ]
 
-	inference_providers = resolve_static_inference_providers('test', 0)
+	inference_providers = resolve_inference_providers('test', 0)
 
 	assert inference_providers == [ ('CoreMLExecutionProvider', { 'SpecializationStrategy': 'FastPrediction', 'ModelCacheDirectory': resolve_cache_path() }) ]
+
+	state_manager.init_item('execution_providers', [ 'cpu' ])
+
+	assert resolve_inference_providers('test', 0) == [ 'CPUExecutionProvider' ]
