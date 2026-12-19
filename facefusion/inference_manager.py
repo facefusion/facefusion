@@ -1,6 +1,5 @@
 import importlib
 import random
-from functools import lru_cache
 from time import sleep, time
 from typing import List
 
@@ -43,7 +42,7 @@ def get_inference_pool(module_name : str, model_names : List[str], model_source_
 
 		with thread_lock():
 			if not INFERENCE_POOL_SET.get(app_context).get(inference_context):
-				inference_providers = resolve_static_inference_providers(module_name, execution_device_id)
+				inference_providers = resolve_inference_providers(module_name, execution_device_id)
 				INFERENCE_POOL_SET[app_context][inference_context] = create_inference_pool(model_source_set, inference_providers)
 
 	current_inference_context = get_inference_context(module_name, model_names, random.choice(execution_device_ids), execution_providers)
@@ -96,8 +95,7 @@ def get_inference_context(module_name : str, model_names : List[str], execution_
 	return inference_context
 
 
-@lru_cache()
-def resolve_static_inference_providers(module_name : str, execution_device_id : int) -> List[InferenceProvider]:
+def resolve_inference_providers(module_name : str, execution_device_id : int) -> List[InferenceProvider]:
 	module = importlib.import_module(module_name)
 	execution_providers = state_manager.get_item('execution_providers')
 
