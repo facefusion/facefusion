@@ -30,15 +30,21 @@ def test_create_responder(api_discovery_scope : ApiDiscoveryScope, api_host : st
 
 
 def test_create_service_info() -> None:
-	service_info = create_service_info('192.168.0.10')
+	with patch('socket.gethostname', return_value = 'nostromo.lan'):
+		service_info = create_service_info('192.168.0.10')
 
 	assert service_info.type == '_facefusion._tcp.local.'
-	assert service_info.name.endswith(' 8000._facefusion._tcp.local.')
+	assert service_info.name == 'FaceFusion 8000 nostromo._facefusion._tcp.local.'
 	assert service_info.port == 8000
 	assert service_info.decoded_properties.get('name') == 'FaceFusion'
 	assert len(service_info.decoded_properties.get('instance')) == 32
-	assert service_info.server.endswith('.local.')
+	assert service_info.server == 'nostromo.local.'
 	assert service_info.parsed_addresses() == [ '192.168.0.10' ]
+
+	with patch('socket.gethostname', return_value = 'sjc22-bt147-53bc3748-e136-4098-bb3e-ce4fcc96d545-52F510D32942'):
+		service_info = create_service_info('192.168.0.10')
+
+	assert service_info.name == 'FaceFusion 8000 sjc22-bt147-53bc3748-e136-4098-bb3e-ce4fcc96d54._facefusion._tcp.local.'
 
 
 @pytest.mark.parametrize('api_discovery_scope, api_host, announce_address',
