@@ -231,7 +231,7 @@ def restore_audio(target_path : str, output_path : str, trim_frame_start : int, 
 	target_video_fps = vision.detect_video_fps(target_path)
 	temp_video_path = get_temp_file_path(target_path)
 	temp_video_format = cast(VideoFormat, get_file_format(temp_video_path))
-	temp_video_duration = vision.detect_video_duration(temp_video_path)
+	temp_video_duration = ffprobe.extract_video_metadata(temp_video_path).get('duration')
 	output_video_format = cast(VideoFormat, get_file_format(output_path))
 	output_audio_encoder = fix_audio_encoder(temp_video_format, output_audio_encoder)
 
@@ -259,7 +259,7 @@ def replace_audio(target_path : str, audio_path : str, output_path : str) -> boo
 	output_audio_volume = state_manager.get_item('output_audio_volume')
 	temp_video_path = get_temp_file_path(target_path)
 	temp_video_format = cast(VideoFormat, get_file_format(temp_video_path))
-	temp_video_duration = vision.detect_video_duration(temp_video_path)
+	temp_video_duration = ffprobe.extract_video_metadata(temp_video_path).get('duration')
 	output_video_format = cast(VideoFormat, get_file_format(output_path))
 	output_audio_encoder = fix_audio_encoder(temp_video_format, output_audio_encoder)
 

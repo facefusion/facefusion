@@ -211,6 +211,31 @@ def test_restore_audio() -> None:
 	state_manager.init_item('output_audio_encoder', 'aac')
 
 
+def test_restore_audio_with_changed_temp_video() -> None:
+	target_path = get_test_example_file('target-240p-16khz.mp4')
+	output_path = get_test_output_file('target-240p-16khz.mp4')
+	temp_video_path = get_temp_file_path(target_path)
+	create_temp_directory(target_path)
+
+	ffmpeg.run_ffmpeg(
+		ffmpeg_builder.chain(
+			ffmpeg_builder.set_input(target_path),
+			ffmpeg_builder.set_video_duration(1),
+			ffmpeg_builder.force_output(temp_video_path)
+		)
+	)
+
+	assert restore_audio(target_path, output_path, 0, 270) is True
+	assert extract_video_metadata(output_path).get('duration') == pytest.approx(1, abs = 0.1)
+
+	copy_file(target_path, temp_video_path)
+
+	assert restore_audio(target_path, output_path, 0, 270) is True
+	assert extract_video_metadata(output_path).get('duration') == pytest.approx(extract_video_metadata(target_path).get('duration'), abs = 0.1)
+
+	clear_temp_directory(target_path)
+
+
 def test_replace_audio() -> None:
 	test_set =\
 	[
