@@ -6,10 +6,12 @@ import numpy
 
 import facefusion.choices
 from facefusion import inference_manager, state_manager
+from facefusion.common_helper import is_macos
 from facefusion.download import conditional_download_hashes, conditional_download_sources, resolve_download_url
+from facefusion.execution import has_execution_provider
 from facefusion.filesystem import resolve_relative_path
 from facefusion.thread_helper import conditional_thread_semaphore
-from facefusion.types import DownloadScope, DownloadSet, FaceLandmark68, FaceMaskArea, FaceMaskRegion, InferencePool, Mask, ModelSet, Padding, VisionFrame
+from facefusion.types import DownloadScope, DownloadSet, FaceLandmark68, FaceMaskArea, FaceMaskRegion, InferencePool, InferenceProvider, Mask, ModelSet, Padding, VisionFrame
 
 
 @lru_cache()
@@ -159,6 +161,19 @@ def get_inference_pool() -> InferencePool:
 def clear_inference_pool() -> None:
 	model_names = [ state_manager.get_item('face_occluder_model'), state_manager.get_item('face_parser_model') ]
 	inference_manager.clear_inference_pool(__name__, model_names)
+
+
+def adjust_inference_providers() -> List[InferenceProvider]:
+	if is_macos() and has_execution_provider('coreml'):
+		return\
+		[
+			(facefusion.choices.execution_provider_set.get('coreml'),
+			{
+				'MLComputeUnits': 'CPUAndNeuralEngine'
+			})
+		]
+
+	return []
 
 
 def collect_model_downloads() -> Tuple[DownloadSet, DownloadSet]:

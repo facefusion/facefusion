@@ -70,7 +70,7 @@ def test_resolve_inference_providers(override_module : SimpleNamespace, adjust_m
 
 	inference_providers = resolve_inference_providers('test', 0)
 
-	assert inference_providers == [ ('CoreMLExecutionProvider', { 'SpecializationStrategy': 'FastPrediction', 'ModelCacheDirectory': resolve_cache_path() }) ]
+	assert inference_providers == [ ('CoreMLExecutionProvider', { 'SpecializationStrategy': 'FastPrediction', 'ModelFormat': 'MLProgram', 'ModelCacheDirectory': resolve_cache_path() }) ]
 
 	state_manager.init_item('execution_providers', [ 'cpu' ])
 

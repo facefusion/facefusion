@@ -89,7 +89,8 @@ def create_inference_providers(execution_device_id : int, execution_providers : 
 		if execution_provider == 'coreml':
 			inference_option_set =\
 			{
-				'SpecializationStrategy': 'FastPrediction'
+				'SpecializationStrategy': 'FastPrediction',
+				'ModelFormat': 'MLProgram'
 			}
 			if is_directory(cache_path) or create_directory(cache_path):
 				inference_option_set.update(
