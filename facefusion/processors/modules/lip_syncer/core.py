@@ -8,7 +8,7 @@ import numpy
 
 import facefusion.capability_store
 import facefusion.jobs.job_manager
-from facefusion import config, content_analyser, face_aligner, face_classifier, face_detector, face_masker, face_recognizer, inference_manager, logger, state_manager, translator, video_manager, voice_extractor
+from facefusion import config, content_analyser, face_aligner, face_classifier, face_detector, face_masker, face_recognizer, ffprobe, inference_manager, logger, state_manager, translator, video_manager, voice_extractor
 from facefusion.audio import read_static_voice
 from facefusion.common_helper import create_float_metavar, get_middle
 from facefusion.download import conditional_download_files, resolve_download_url
@@ -186,6 +186,8 @@ def pre_process(mode : ProcessMode) -> bool:
 def post_process() -> None:
 	read_static_image.cache_clear()
 	read_static_video_frame.cache_clear()
+	ffprobe.extract_static_audio_metadata.cache_clear()
+	ffprobe.extract_static_video_metadata.cache_clear()
 	read_static_voice.cache_clear()
 	video_manager.clear()
 

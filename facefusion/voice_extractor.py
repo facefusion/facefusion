@@ -1,14 +1,17 @@
 from functools import lru_cache
-from typing import Tuple
+from typing import List, Tuple
 
 import numpy
 import scipy
 
+import facefusion.choices
 from facefusion import inference_manager, state_manager
+from facefusion.common_helper import is_macos
 from facefusion.download import conditional_download_files, resolve_download_url
+from facefusion.execution import has_execution_provider
 from facefusion.filesystem import resolve_relative_path
 from facefusion.thread_helper import thread_semaphore
-from facefusion.types import Audio, AudioChunk, DownloadScope, DownloadSet, InferencePool, ModelSet, Voice, VoiceChunk
+from facefusion.types import Audio, AudioChunk, DownloadScope, DownloadSet, InferencePool, InferenceProvider, ModelSet, Voice, VoiceChunk
 
 
 @lru_cache()
@@ -38,7 +41,8 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'url': resolve_download_url('models-3.4.0', 'kim_vocal_1.onnx'),
 					'path': resolve_relative_path('../.assets/models/kim_vocal_1.onnx')
 				}
-			}
+			},
+			'type': 'kim_vocal'
 		},
 		'kim_vocal_2':
 		{
@@ -63,7 +67,8 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'url': resolve_download_url('models-3.0.0', 'kim_vocal_2.onnx'),
 					'path': resolve_relative_path('../.assets/models/kim_vocal_2.onnx')
 				}
-			}
+			},
+			'type': 'kim_vocal'
 		},
 		'uvr_mdxnet':
 		{
@@ -88,7 +93,8 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'url': resolve_download_url('models-3.4.0', 'uvr_mdxnet.onnx'),
 					'path': resolve_relative_path('../.assets/models/uvr_mdxnet.onnx')
 				}
-			}
+			},
+			'type': 'uvr_mdxnet'
 		}
 	}
 
@@ -103,6 +109,27 @@ def get_inference_pool() -> InferencePool:
 def clear_inference_pool() -> None:
 	model_names = [ state_manager.get_item('voice_extractor_model') ]
 	inference_manager.clear_inference_pool(__name__, model_names)
+
+
+def adjust_inference_providers() -> List[InferenceProvider]:
+	model_type = get_model_options().get('type')
+
+	if is_macos() and has_execution_provider('coreml') and model_type == 'kim_vocal':
+		return\
+		[
+			(facefusion.choices.execution_provider_set.get('coreml'),
+			{
+				'ModelFormat': 'MLProgram',
+				'MLComputeUnits': 'ALL'
+			})
+		]
+
+	return []
+
+
+def get_model_options() -> ModelSet:
+	model_name = state_manager.get_item('voice_extractor_model')
+	return create_static_model_set('full').get(model_name)
 
 
 def collect_model_downloads() -> Tuple[DownloadSet, DownloadSet]:

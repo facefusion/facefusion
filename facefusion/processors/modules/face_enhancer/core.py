@@ -6,10 +6,12 @@ from typing import List
 import numpy
 
 import facefusion.capability_store
+import facefusion.choices
 import facefusion.jobs.job_manager
-from facefusion import config, content_analyser, face_aligner, face_classifier, face_detector, face_masker, face_recognizer, inference_manager, logger, state_manager, translator, video_manager, voice_extractor
-from facefusion.common_helper import create_float_metavar, create_int_metavar, get_middle
+from facefusion import config, content_analyser, face_aligner, face_classifier, face_detector, face_masker, face_recognizer, ffprobe, inference_manager, logger, state_manager, translator, video_manager, voice_extractor
+from facefusion.common_helper import create_float_metavar, create_int_metavar, get_middle, is_macos
 from facefusion.download import conditional_download_files, resolve_download_url
+from facefusion.execution import has_execution_provider
 from facefusion.face_creator import scale_face
 from facefusion.face_helper import paste_back, warp_face_by_face_landmark_5
 from facefusion.face_masker import create_box_mask, create_occlusion_mask
@@ -20,7 +22,7 @@ from facefusion.processors.modules.face_enhancer.types import FaceEnhancerInputs
 from facefusion.processors.types import ApplyStateItem, ProcessorOutputs
 from facefusion.program_helper import find_argument_group
 from facefusion.thread_helper import thread_semaphore
-from facefusion.types import Args, DownloadScope, Face, InferencePool, ModelOptions, ModelSet, ProcessMode, VisionFrame
+from facefusion.types import Args, DownloadScope, Face, InferencePool, InferenceProvider, ModelOptions, ModelSet, ProcessMode, VisionFrame
 from facefusion.vision import blend_frame, read_static_image, read_static_video_frame
 
 
@@ -52,6 +54,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/codeformer.onnx')
 				}
 			},
+			'type': 'codeformer',
 			'template': 'ffhq_512',
 			'size': (512, 512)
 		},
@@ -79,6 +82,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gfpgan_1.2.onnx')
 				}
 			},
+			'type': 'gfpgan',
 			'template': 'ffhq_512',
 			'size': (512, 512)
 		},
@@ -106,6 +110,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gfpgan_1.3.onnx')
 				}
 			},
+			'type': 'gfpgan',
 			'template': 'ffhq_512',
 			'size': (512, 512)
 		},
@@ -133,6 +138,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gfpgan_1.4.onnx')
 				}
 			},
+			'type': 'gfpgan',
 			'template': 'ffhq_512',
 			'size': (512, 512)
 		},
@@ -160,6 +166,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gpen_bfr_256.onnx')
 				}
 			},
+			'type': 'gpen_bfr',
 			'template': 'arcface_128',
 			'size': (256, 256)
 		},
@@ -187,6 +194,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gpen_bfr_512.onnx')
 				}
 			},
+			'type': 'gpen_bfr',
 			'template': 'ffhq_512',
 			'size': (512, 512)
 		},
@@ -214,6 +222,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gpen_bfr_1024.onnx')
 				}
 			},
+			'type': 'gpen_bfr',
 			'template': 'ffhq_512',
 			'size': (1024, 1024)
 		},
@@ -241,6 +250,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/gpen_bfr_2048.onnx')
 				}
 			},
+			'type': 'gpen_bfr',
 			'template': 'ffhq_512',
 			'size': (2048, 2048)
 		},
@@ -268,6 +278,7 @@ def create_static_model_set(download_scope : DownloadScope) -> ModelSet:
 					'path': resolve_relative_path('../.assets/models/restoreformer_plus_plus.onnx')
 				}
 			},
+			'type': 'restoreformer',
 			'template': 'ffhq_512',
 			'size': (512, 512)
 		}
@@ -284,6 +295,22 @@ def get_inference_pool() -> InferencePool:
 def clear_inference_pool() -> None:
 	model_names = [ state_manager.get_item('face_enhancer_model') ]
 	inference_manager.clear_inference_pool(__name__, model_names)
+
+
+def adjust_inference_providers() -> List[InferenceProvider]:
+	model_type = get_model_options().get('type')
+
+	if is_macos() and has_execution_provider('coreml') and model_type == 'gfpgan':
+		return\
+		[
+			(facefusion.choices.execution_provider_set.get('coreml'),
+			{
+				'ModelFormat': 'MLProgram',
+				'MLComputeUnits': 'ALL'
+			})
+		]
+
+	return []
 
 
 def get_model_options() -> ModelOptions:
@@ -359,6 +386,8 @@ def pre_process(mode : ProcessMode) -> bool:
 def post_process() -> None:
 	read_static_image.cache_clear()
 	read_static_video_frame.cache_clear()
+	ffprobe.extract_static_audio_metadata.cache_clear()
+	ffprobe.extract_static_video_metadata.cache_clear()
 	video_manager.clear()
 
 	if state_manager.get_item('video_memory_strategy') in [ 'strict', 'moderate' ]:
