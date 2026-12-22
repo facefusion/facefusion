@@ -1,7 +1,7 @@
 from shutil import which
 
 from facefusion import ffmpeg_builder
-from facefusion.ffmpeg_builder import abort_empty_stream, capture_video, chain, concat, convert_color_space, enforce_pixel_format, keep_video_alpha, restrict_color_transfer, run, seek_to, select_frame_range, set_audio_quality, set_audio_sample_size, set_faststart, set_output_format, set_stream_mode, set_stream_quality, set_thread_count, set_video_encoder, set_video_fps, set_video_quality, set_video_tag, sync_audio_timestamp
+from facefusion.ffmpeg_builder import abort_empty_stream, capture_video, chain, concat, convert_color_space, enforce_pixel_format, keep_video_alpha, restrict_color_transfer, run, seek_to, select_base_layer, select_frame_range, set_audio_quality, set_audio_sample_size, set_faststart, set_output_format, set_stream_mode, set_stream_quality, set_thread_count, set_video_encoder, set_video_fps, set_video_quality, set_video_tag, sync_audio_timestamp
 
 
 def test_run() -> None:
@@ -86,6 +86,10 @@ def test_select_frame_range() -> None:
 	assert select_frame_range(None, 100, 30) == [ '-vf', 'trim=end_frame=100,fps=30' ]
 	assert select_frame_range(0, 100, 30) == [ '-vf', 'trim=start_frame=0:end_frame=100,fps=30' ]
 	assert select_frame_range(None, None, 30) == [ '-vf', 'fps=30' ]
+
+
+def test_select_base_layer() -> None:
+	assert select_base_layer() == [ '-frames:v', '1' ]
 
 
 def test_set_audio_sample_size() -> None:

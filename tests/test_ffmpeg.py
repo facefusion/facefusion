@@ -39,6 +39,19 @@ def before_all() -> None:
 		'https://github.com/facefusion/facefusion-assets/releases/download/examples-3.0.0/target-240p.mp4'
 	])
 
+	ffmpeg.run_ffmpeg(
+		ffmpeg_builder.chain(
+			ffmpeg_builder.set_loop(),
+			ffmpeg_builder.set_input(get_test_example_file('source.jpg')),
+			[
+				'-frames:v',
+				'2'
+			],
+			ffmpeg_builder.set_output_format('image2pipe'),
+			ffmpeg_builder.set_output(get_test_example_file('source-multi-frame.jpg'))
+		)
+	).wait()
+
 	for video_fps in [ 25, 30, 60 ]:
 		ffmpeg.run_ffmpeg(
 			ffmpeg_builder.chain(
@@ -379,12 +392,12 @@ def test_sanitize_audio_with_moderate() -> None:
 
 
 def test_sanitize_image() -> None:
-	file_path = get_test_example_file('source.jpg')
-	output_path = get_test_output_path('test-sanitize-image.jpg')
+	for file_name in [ 'source.jpg', 'source-multi-frame.jpg' ]:
+		output_path = get_test_output_path('test-sanitize-image-' + file_name)
 
-	with open(file_path, 'rb') as file:
-		assert sanitize_image(file, output_path) is True
-		assert is_image(output_path) is True
+		with open(get_test_example_file(file_name), 'rb') as file:
+			assert sanitize_image(file, output_path) is True
+			assert is_image(output_path) is True
 
 
 def test_sanitize_video_with_strict() -> None:

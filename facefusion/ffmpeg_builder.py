@@ -161,6 +161,10 @@ def select_media_stream(media_stream : str) -> List[Command]:
 	return [ '-map', media_stream ]
 
 
+def select_base_layer() -> List[Command]:
+	return [ '-frames:v', '1' ]
+
+
 def set_media_resolution(video_resolution : str) -> List[Command]:
 	return [ '-s', video_resolution ]
 
