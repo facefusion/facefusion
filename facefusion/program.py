@@ -614,34 +614,42 @@ def create_voice_extractor_program() -> ArgumentParser:
 	return program
 
 
+def create_media_composition_program() -> ArgumentParser:
+	program = ArgumentParser(add_help = False)
+	group_media_composition = program.add_argument_group('media composition')
+
+	capability_store.register_capability_set(
+		[
+			group_media_composition.add_argument(
+				'--media-start',
+				help = translator.get('help.media_start'),
+				type = int,
+				default = facefusion.config.get_int_value('media_composition', 'media_start')
+			)
+		],
+		scopes = [ 'api', 'cli' ],
+		groups = [ 'media_composition' ]
+	)
+	capability_store.register_capability_set(
+		[
+			group_media_composition.add_argument(
+				'--media-end',
+				help = translator.get('help.media_end'),
+				type = int,
+				default = facefusion.config.get_int_value('media_composition', 'media_end')
+			)
+		],
+		scopes = [ 'api', 'cli' ],
+		groups = [ 'media_composition' ]
+	)
+
+	return program
+
+
 def create_frame_extraction_program() -> ArgumentParser:
 	program = ArgumentParser(add_help = False)
 	group_frame_extraction = program.add_argument_group('frame extraction')
 
-	capability_store.register_capability_set(
-		[
-			group_frame_extraction.add_argument(
-				'--media-start',
-				help = translator.get('help.media_start'),
-				type = int,
-				default = facefusion.config.get_int_value('frame_extraction', 'media_start')
-			)
-		],
-		scopes = [ 'api', 'cli' ],
-		groups = [ 'frame_extraction' ]
-	)
-	capability_store.register_capability_set(
-		[
-			group_frame_extraction.add_argument(
-				'--media-end',
-				help = translator.get('help.media_end'),
-				type = int,
-				default = facefusion.config.get_int_value('frame_extraction', 'media_end')
-			)
-		],
-		scopes = [ 'api', 'cli' ],
-		groups = [ 'frame_extraction' ]
-	)
 	capability_store.register_capability_set(
 		[
 			group_frame_extraction.add_argument(
@@ -1158,6 +1166,7 @@ def collect_step_program() -> ArgumentParser:
 			create_face_tracker_program(),
 			create_face_masker_program(),
 			create_voice_extractor_program(),
+			create_media_composition_program(),
 			create_frame_extraction_program(),
 			create_frame_distribution_program(),
 			create_output_creation_program(),
