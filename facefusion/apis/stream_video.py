@@ -12,7 +12,7 @@ from facefusion.apis.media_validator import validate_vision_resolution
 from facefusion.apis.stream_event import create_receive_event, destroy_receive_event
 from facefusion.codecs import aom_decoder, aom_encoder, vpx_decoder, vpx_encoder
 from facefusion.content_analyser import analyse_stream
-from facefusion.types import AomDecoder, AomEncoder, BitRate, Buffer, BufferPack, Resolution, RtcPeer, RtcPeerVideo, Timestamp, VideoCodec, VisionFrame, VpxDecoder, VpxEncoder
+from facefusion.types import AomDecoder, AomEncoder, BitRate, Buffer, BufferPack, FrameIndex, Resolution, RtcPeer, RtcPeerVideo, Timestamp, VideoCodec, VisionFrame, VpxDecoder, VpxEncoder
 from facefusion.vision import obscure_frame, read_static_images
 
 
@@ -114,7 +114,7 @@ def decode_video_frame(video_codec : VideoCodec, video_decoder : VpxDecoder | Ao
 	return None
 
 
-def encode_video_frame(video_codec : VideoCodec, video_encoder : VpxEncoder | AomEncoder, input_buffer : Buffer, frame_resolution : Resolution, frame_index : int) -> Buffer:
+def encode_video_frame(video_codec : VideoCodec, video_encoder : VpxEncoder | AomEncoder, input_buffer : Buffer, frame_resolution : Resolution, frame_index : FrameIndex) -> Buffer:
 	if video_codec == 'av1':
 		return aom_encoder.encode(video_encoder, input_buffer, frame_resolution, frame_index)
 

@@ -7,7 +7,7 @@ import pytest
 from facefusion import ffmpeg, ffmpeg_builder, process_manager, state_manager, video_manager
 from facefusion.download import conditional_download
 from facefusion.jobs.job_manager import clear_jobs, init_jobs
-from facefusion.types import Fps, WorkflowStrategy
+from facefusion.types import Fps, FrameIndex, WorkflowStrategy
 from facefusion.vision import count_video_frame_total, detect_video_fps, read_video_frame
 from tests.assert_helper import get_test_example_file, get_test_examples_directory, get_test_jobs_directory, get_test_output_path, prepare_test_output_directory
 
@@ -57,7 +57,7 @@ def before_each() -> None:
 	('disk', 60, 30, 72),
 	('memory', 60, 30, 72)
 ])
-def test_output_video_fps(workflow_strategy : WorkflowStrategy, output_video_fps : Fps, media_end : int, output_video_frame_total : int) -> None:
+def test_output_video_fps(workflow_strategy : WorkflowStrategy, output_video_fps : Fps, media_end : FrameIndex, output_video_frame_total : int) -> None:
 	actual_file_path = get_test_output_path('test-output-video-fps-actual-' + workflow_strategy + '-' + str(output_video_fps) + '.mp4')
 	expect_file_path = get_test_output_path('test-output-video-fps-expect-' + workflow_strategy + '-' + str(output_video_fps) + '.mp4')
 	actual_commands = [ sys.executable, 'facefusion.py', 'run', '--workflow-mode', 'image-to-video', '--workflow-strategy', workflow_strategy, '--jobs-path', get_test_jobs_directory(), '-s', get_test_example_file('source.jpg'), '-t', get_test_example_file('target-240p.mp4'), '-o', actual_file_path, '--media-end', str(media_end), '--output-video-fps', str(output_video_fps) ]

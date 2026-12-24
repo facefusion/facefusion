@@ -9,7 +9,7 @@ from numpy.typing import NDArray
 from facefusion.ffmpeg import read_audio_buffer
 from facefusion.filesystem import is_audio
 from facefusion.normalizer import normalize_range
-from facefusion.types import Audio, AudioFrame, Duration, Fps, Mel, MelFilterBank, Spectrogram
+from facefusion.types import Audio, AudioFrame, Duration, Fps, FrameIndex, Mel, MelFilterBank, Spectrogram
 from facefusion.voice_extractor import batch_extract_voice
 
 
@@ -56,7 +56,7 @@ def read_voice(audio_path : str, fps : Fps) -> Optional[List[AudioFrame]]:
 	return None
 
 
-def get_audio_frame(audio_path : str, fps : Fps, frame_index : int = 0) -> Optional[AudioFrame]:
+def get_audio_frame(audio_path : str, fps : Fps, frame_index : FrameIndex = 0) -> Optional[AudioFrame]:
 	if is_audio(audio_path):
 		audio_frames = read_static_audio(audio_path, fps)
 		if frame_index in range(len(audio_frames)):
@@ -78,7 +78,7 @@ def extract_audio_frames(spectrogram : Spectrogram, fps : Fps) -> List[AudioFram
 	return audio_frames
 
 
-def get_voice_frame(audio_path : str, fps : Fps, frame_index : int = 0) -> Optional[AudioFrame]:
+def get_voice_frame(audio_path : str, fps : Fps, frame_index : FrameIndex = 0) -> Optional[AudioFrame]:
 	if is_audio(audio_path):
 		voice_frames = read_static_voice(audio_path, fps)
 		if frame_index in range(len(voice_frames)):
@@ -167,6 +167,6 @@ def detect_audio_duration(audio_path : str) -> Duration:
 	return 0
 
 
-def restrict_audio_range(audio_path : str, fps : Fps, media_start : Optional[int], media_end : Optional[int]) -> Tuple[int, int]:
+def restrict_audio_range(audio_path : str, fps : Fps, media_start : Optional[FrameIndex], media_end : Optional[FrameIndex]) -> Tuple[FrameIndex, FrameIndex]:
 	audio_frame_total = count_audio_frame_total(audio_path, fps)
 	return normalize_range(audio_frame_total, media_start, media_end)

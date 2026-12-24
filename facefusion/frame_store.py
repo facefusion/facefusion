@@ -1,4 +1,4 @@
-from facefusion.types import FrameStoreSet, VisionFrame, VisionFrameSet
+from facefusion.types import FrameIndex, FrameStoreSet, VisionFrame, VisionFrameSet
 
 FRAME_STORE_SET : FrameStoreSet = {}
 
@@ -10,12 +10,12 @@ def get_frame_store(id : str) -> VisionFrameSet:
 	return FRAME_STORE_SET.get(id)
 
 
-def set_frame(id : str, frame_index : int, vision_frame : VisionFrame) -> None:
+def set_frame(id : str, frame_index : FrameIndex, vision_frame : VisionFrame) -> None:
 	frame_store = get_frame_store(id)
 	frame_store[frame_index] = vision_frame
 
 
-def select_frame_set(id : str, frame_start : int, frame_end : int) -> VisionFrameSet:
+def select_frame_set(id : str, frame_start : FrameIndex, frame_end : FrameIndex) -> VisionFrameSet:
 	frame_store = get_frame_store(id)
 	frame_set = {}
 
@@ -26,7 +26,7 @@ def select_frame_set(id : str, frame_start : int, frame_end : int) -> VisionFram
 	return frame_set
 
 
-def reduce_frames(id : str, frame_min : int, frame_max : int) -> None:
+def reduce_frames(id : str, frame_min : FrameIndex, frame_max : FrameIndex) -> None:
 	FRAME_STORE_SET[id] = select_frame_set(id, frame_min, frame_max)
 
 

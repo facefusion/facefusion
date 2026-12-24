@@ -13,7 +13,7 @@ from facefusion.face_selector import collect_face_pointers, decode_face_pointer_
 from facefusion.filesystem import filter_audio_paths, get_file_extension, has_audio, has_image, has_video
 from facefusion.processors.core import get_processors_modules
 from facefusion.temp_helper import clear_temp_directory, create_temp_directory, resolve_temp_frame_set
-from facefusion.types import AudioFrame, ErrorCode, VisionFrame, WorkflowMode
+from facefusion.types import AudioFrame, ErrorCode, FrameIndex, VisionFrame, WorkflowMode
 from facefusion.vision import conditional_merge_vision_mask, detect_video_fps, extract_vision_mask, read_static_image, read_static_images, read_static_video_frame, resolve_extract_frame_index, resolve_target_frame_index, restrict_video_fps, restrict_video_range, select_video_frames, write_image
 
 
@@ -46,7 +46,7 @@ def clear() -> ErrorCode:
 	return 0
 
 
-def conditional_get_source_audio_frame(frame_index : int) -> AudioFrame:
+def conditional_get_source_audio_frame(frame_index : FrameIndex) -> AudioFrame:
 	if state_manager.get_item('workflow_mode') in [ 'audio-to-image:frames', 'audio-to-image:video', 'image-to-video' ]:
 		source_audio_path = get_first(filter_audio_paths(state_manager.get_item('source_paths')))
 		fps = state_manager.get_item('output_audio_fps')
@@ -64,7 +64,7 @@ def conditional_get_source_audio_frame(frame_index : int) -> AudioFrame:
 	return create_empty_audio_frame()
 
 
-def conditional_get_source_voice_frame(frame_index : int) -> AudioFrame:
+def conditional_get_source_voice_frame(frame_index : FrameIndex) -> AudioFrame:
 	if state_manager.get_item('workflow_mode') in [ 'audio-to-image:frames', 'audio-to-image:video', 'image-to-video' ]:
 		source_audio_path = get_first(filter_audio_paths(state_manager.get_item('source_paths')))
 		temp_fps = state_manager.get_item('output_audio_fps')
@@ -92,13 +92,13 @@ def conditional_get_reference_vision_frames() -> List[VisionFrame]:
 	return reference_vision_frames
 
 
-def conditional_get_reference_vision_frame(reference_frame_index : int) -> VisionFrame:
+def conditional_get_reference_vision_frame(reference_frame_index : FrameIndex) -> VisionFrame:
 	if state_manager.get_item('workflow_mode') in [ 'image-to-video', 'image-to-video:frames' ]:
 		return read_static_video_frame(state_manager.get_item('target_path'), reference_frame_index)
 	return read_static_image(state_manager.get_item('target_path'))
 
 
-def conditional_get_target_vision_frames(frame_index : int) -> List[VisionFrame]:
+def conditional_get_target_vision_frames(frame_index : FrameIndex) -> List[VisionFrame]:
 	if state_manager.get_item('workflow_mode') in [ 'image-to-video', 'image-to-video:frames' ]:
 		media_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 		temp_video_fps = restrict_video_fps(state_manager.get_item('target_path'), state_manager.get_item('output_video_fps'))
@@ -110,7 +110,7 @@ def conditional_get_target_vision_frames(frame_index : int) -> List[VisionFrame]
 	return [ read_static_image(state_manager.get_item('target_path')) ]
 
 
-def process_temp_frame(temp_frame_path : str, frame_index : int) -> bool:
+def process_temp_frame(temp_frame_path : str, frame_index : FrameIndex) -> bool:
 	reference_vision_frames = conditional_get_reference_vision_frames()
 	source_vision_frames = read_static_images(state_manager.get_item('source_paths'))
 	source_audio_frame = conditional_get_source_audio_frame(frame_index)
@@ -135,7 +135,7 @@ def process_temp_frame(temp_frame_path : str, frame_index : int) -> bool:
 	return write_image(temp_frame_path, temp_vision_frame)
 
 
-def process_temp_vision_frame(target_vision_frames : List[VisionFrame], temp_vision_frame : VisionFrame, frame_index : int) -> VisionFrame:
+def process_temp_vision_frame(target_vision_frames : List[VisionFrame], temp_vision_frame : VisionFrame, frame_index : FrameIndex) -> VisionFrame:
 	reference_vision_frames = conditional_get_reference_vision_frames()
 	source_vision_frames = read_static_images(state_manager.get_item('source_paths'))
 	source_audio_frame = conditional_get_source_audio_frame(frame_index)

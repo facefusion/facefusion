@@ -1,14 +1,14 @@
 import hashlib
 import uuid
 from io import BufferedReader
-from typing import Optional, cast
+from typing import List, Optional, cast
 
 import numpy
 
 from facefusion import ffmpeg, ffprobe, frame_store, store_creator, vision
 from facefusion.common_helper import get_first, get_last
 from facefusion.session_context import get_session_id
-from facefusion.types import Fps, Resolution, SessionId, Store, VideoReader, VideoWriter, VisionFrame, VisionFrameSet
+from facefusion.types import Fps, FrameIndex, Resolution, SessionId, Store, VideoReader, VideoWriter, VisionFrame, VisionFrameSet
 
 VIDEO_POOL_STORE : Store = store_creator.create_store(
 {
@@ -42,7 +42,7 @@ def get_reader(video_path : str, context : str) -> VideoReader:
 	return video_pool.get('reader').get(reader_id)
 
 
-def conditional_seek_video_reader(video_reader : VideoReader, frame_index : int = 0) -> None:
+def conditional_seek_video_reader(video_reader : VideoReader, frame_index : FrameIndex = 0) -> None:
 	frame_total = video_reader.get('metadata').get('frame_total')
 	frame_index = min(frame_total - 1, frame_index)
 	skip_total = frame_index - video_reader.get('frame_index')
@@ -55,7 +55,7 @@ def conditional_seek_video_reader(video_reader : VideoReader, frame_index : int 
 		seek_video_reader(video_reader, frame_index)
 
 
-def seek_video_reader(video_reader : VideoReader, frame_index : int = 0) -> None:
+def seek_video_reader(video_reader : VideoReader, frame_index : FrameIndex = 0) -> None:
 	close_video_reader(video_reader)
 
 	video_reader['process'] = ffmpeg.create_video_reader(video_reader.get('file_path'), frame_index, video_reader.get('metadata'))
@@ -86,11 +86,11 @@ def read_video_frame(video_reader : VideoReader) -> Optional[VisionFrame]:
 	return None
 
 
-def read_video_frames(video_reader : VideoReader, frame_start : int, frame_end : int) -> VisionFrameSet:
+def read_video_frames(video_reader : VideoReader, frame_start : FrameIndex, frame_end : FrameIndex) -> VisionFrameSet:
 	reader_id = video_reader.get('id')
 	frame_set = frame_store.get_frame_store(reader_id)
 	keep_margin = 4
-	frame_gaps = []
+	frame_gaps : List[FrameIndex] = []
 
 	for frame_index in range(frame_start, frame_end + 1):
 		if frame_index not in frame_set:
@@ -103,7 +103,7 @@ def read_video_frames(video_reader : VideoReader, frame_start : int, frame_end :
 	return frame_store.select_frame_set(reader_id, frame_start, frame_end)
 
 
-def collect_video_frames(video_reader : VideoReader, frame_start : int, frame_end : int) -> None:
+def collect_video_frames(video_reader : VideoReader, frame_start : FrameIndex, frame_end : FrameIndex) -> None:
 	reader_id = video_reader.get('id')
 	skip_total = frame_start - video_reader.get('frame_index')
 	skip_margin = 16

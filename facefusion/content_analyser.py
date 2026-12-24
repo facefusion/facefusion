@@ -12,7 +12,7 @@ from facefusion.download import conditional_download_files, resolve_download_url
 from facefusion.execution import has_execution_provider
 from facefusion.filesystem import resolve_relative_path
 from facefusion.thread_helper import conditional_thread_semaphore
-from facefusion.types import Detection, DownloadScope, DownloadSet, InferencePool, InferenceProvider, ModelSet, VisionFrame
+from facefusion.types import Detection, DownloadScope, DownloadSet, FrameIndex, InferencePool, InferenceProvider, ModelSet, VisionFrame
 from facefusion.vision import fit_contain_frame, is_vision_frame, read_image
 
 
@@ -157,7 +157,7 @@ def analyse_image(image_path : str) -> bool:
 
 
 @lru_cache()
-def analyse_video(video_path : str, media_start : int, media_end : int) -> bool:
+def analyse_video(video_path : str, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	frame_range = range(media_start, media_end)
 	video_reader = video_manager.get_reader(video_path, 'analyse_video')
 

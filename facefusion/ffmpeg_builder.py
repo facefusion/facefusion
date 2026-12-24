@@ -5,7 +5,7 @@ from typing import List, Optional
 import numpy
 
 from facefusion.filesystem import get_file_format
-from facefusion.types import AudioEncoder, ColorSpace, ColorTransfer, Command, CommandSet, Duration, Fps, SampleRate, StreamMode, VideoEncoder, VideoFormat, VideoPreset
+from facefusion.types import AudioEncoder, ColorSpace, ColorTransfer, Command, CommandSet, Duration, Fps, FrameIndex, SampleRate, StreamMode, VideoEncoder, VideoFormat, VideoPreset
 
 
 def run(commands : List[Command]) -> List[Command]:
@@ -55,7 +55,7 @@ def set_input_fps(input_fps : Fps) -> List[Command]:
 	return [ '-r', str(input_fps) ]
 
 
-def set_start_number(frame_index : int) -> List[Command]:
+def set_start_number(frame_index : FrameIndex) -> List[Command]:
 	return [ '-start_number', str(frame_index) ]
 
 
@@ -133,7 +133,7 @@ def set_frame_quality(frame_quality : int) -> List[Command]:
 	return [ '-q:v', str(frame_quality) ]
 
 
-def select_frame_range(frame_start : int, frame_end : int, video_fps : Fps) -> List[Command]:
+def select_frame_range(frame_start : FrameIndex, frame_end : FrameIndex, video_fps : Fps) -> List[Command]:
 	if isinstance(frame_start, int) and isinstance(frame_end, int):
 		return [ '-vf', 'trim=start_frame=' + str(frame_start) + ':end_frame=' + str(frame_end) + ',fps=' + str(video_fps) ]
 	if isinstance(frame_start, int):
@@ -147,7 +147,7 @@ def prevent_frame_drop() -> List[Command]:
 	return [ '-fps_mode', 'passthrough' ]
 
 
-def select_media_range(frame_start : int, frame_end : int, media_fps : Fps) -> List[Command]:
+def select_media_range(frame_start : FrameIndex, frame_end : FrameIndex, media_fps : Fps) -> List[Command]:
 	commands = []
 
 	if isinstance(frame_start, int):

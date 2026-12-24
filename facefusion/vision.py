@@ -11,7 +11,7 @@ from facefusion.common_helper import is_windows
 from facefusion.filesystem import get_file_extension, is_image, is_video
 from facefusion.normalizer import normalize_range
 from facefusion.thread_helper import thread_lock, thread_semaphore
-from facefusion.types import Buffer, ColorMode, Duration, Fps, Mask, Orientation, Resolution, Scale, VisionFrame
+from facefusion.types import Buffer, ColorMode, Duration, Fps, FrameIndex, Mask, Orientation, Resolution, Scale, VisionFrame
 
 
 def read_static_images(image_paths : List[str], color_mode : ColorMode = 'rgb') -> List[VisionFrame]:
@@ -72,11 +72,11 @@ def restrict_image_resolution(image_path : str, resolution : Resolution) -> Reso
 
 
 @lru_cache(maxsize = 128)
-def read_static_video_frame(video_path : str, frame_index : int = 0) -> Optional[VisionFrame]:
+def read_static_video_frame(video_path : str, frame_index : FrameIndex = 0) -> Optional[VisionFrame]:
 	return read_video_frame(video_path, frame_index)
 
 
-def read_video_frame(video_path : str, frame_index : int = 0) -> Optional[VisionFrame]:
+def read_video_frame(video_path : str, frame_index : FrameIndex = 0) -> Optional[VisionFrame]:
 	if is_video(video_path):
 		with thread_semaphore():
 			video_reader = video_manager.get_reader(video_path, 'read_video_frame')
@@ -86,7 +86,7 @@ def read_video_frame(video_path : str, frame_index : int = 0) -> Optional[Vision
 	return None
 
 
-def select_video_frames(video_path : str, frame_index : int = 0, frame_offset : int = 2) -> List[VisionFrame]:
+def select_video_frames(video_path : str, frame_index : FrameIndex = 0, frame_offset : int = 2) -> List[VisionFrame]:
 	vision_frames = []
 	frame_start = frame_index - frame_offset
 	frame_end = frame_index + frame_offset
@@ -114,7 +114,7 @@ def count_video_frame_total(video_path : str) -> int:
 	return 0
 
 
-def predict_video_frame_total(video_path : str, fps : Fps, media_start : int, media_end : int) -> int:
+def predict_video_frame_total(video_path : str, fps : Fps, media_start : FrameIndex, media_end : FrameIndex) -> int:
 	if is_video(video_path):
 		video_fps = detect_video_fps(video_path)
 		media_start, media_end = restrict_video_range(video_path, media_start, media_end)
@@ -125,11 +125,11 @@ def predict_video_frame_total(video_path : str, fps : Fps, media_start : int, me
 	return 0
 
 
-def resolve_extract_frame_index(video_fps : Fps, fps : Fps, frame_index : int) -> int:
+def resolve_extract_frame_index(video_fps : Fps, fps : Fps, frame_index : FrameIndex) -> FrameIndex:
 	return math.floor(frame_index * fps / video_fps + 0.5)
 
 
-def resolve_target_frame_index(video_fps : Fps, fps : Fps, frame_index : int) -> int:
+def resolve_target_frame_index(video_fps : Fps, fps : Fps, frame_index : FrameIndex) -> FrameIndex:
 	return math.ceil((frame_index + 0.5) * video_fps / fps) - 1
 
 
@@ -157,7 +157,7 @@ def detect_video_duration(video_path : str) -> Duration:
 	return 0
 
 
-def restrict_video_range(video_path : str, media_start : Optional[int], media_end : Optional[int]) -> Tuple[int, int]:
+def restrict_video_range(video_path : str, media_start : Optional[FrameIndex], media_end : Optional[FrameIndex]) -> Tuple[FrameIndex, FrameIndex]:
 	video_frame_total = count_video_frame_total(video_path)
 	return normalize_range(video_frame_total, media_start, media_end)
 

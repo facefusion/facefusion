@@ -14,7 +14,7 @@ from facefusion.filesystem import filter_audio_paths, is_video
 from facefusion.processors.core import get_processors_modules
 from facefusion.temp_helper import move_temp_file
 from facefusion.time_helper import calculate_end_time
-from facefusion.types import ErrorCode, Fps, Resolution, VisionFrame
+from facefusion.types import ErrorCode, Fps, FrameIndex, Resolution, VisionFrame
 from facefusion.vision import detect_image_resolution, detect_video_resolution, pack_resolution, predict_video_frame_total, restrict_video_fps, restrict_video_range, restrict_video_resolution, scale_resolution
 from facefusion.workflows.core import conditional_get_reference_vision_frames, conditional_get_target_vision_frames, process_temp_vision_frame
 
@@ -45,7 +45,7 @@ def create_temp_frames() -> ErrorCode:
 	return 0
 
 
-def process_memory_frame(frame_index : int, temp_video_resolution : Resolution, output_video_resolution : Resolution) -> VisionFrame:
+def process_memory_frame(frame_index : FrameIndex, temp_video_resolution : Resolution, output_video_resolution : Resolution) -> VisionFrame:
 	target_vision_frames = conditional_get_target_vision_frames(frame_index)
 	target_vision_frame = get_middle(target_vision_frames)
 	temp_vision_frame = target_vision_frame.copy()
@@ -188,7 +188,7 @@ def conditional_clear_video_pool() -> None:
 		video_manager.clear()
 
 
-def conditional_restrict_range() -> Tuple[int, int]:
+def conditional_restrict_range() -> Tuple[FrameIndex, FrameIndex]:
 	if state_manager.get_item('workflow_mode') == 'image-to-video':
 		return restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 	source_audio_path = get_first(filter_audio_paths(state_manager.get_item('source_paths')))

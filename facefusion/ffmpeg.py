@@ -11,7 +11,7 @@ from facefusion import ffmpeg_builder, ffprobe, logger, process_manager, state_m
 from facefusion.clis import cli_progress
 from facefusion.filesystem import get_file_format, remove_file
 from facefusion.temp_helper import get_temp_file_path, get_temp_frames_pattern
-from facefusion.types import ApiSecurityStrategy, AudioEncoder, Buffer, Command, EncoderSet, Fps, ImageEncoder, Resolution, SampleRate, VideoEncoder, VideoFormat, VideoReaderMetadata
+from facefusion.types import ApiSecurityStrategy, AudioEncoder, Buffer, Command, EncoderSet, Fps, FrameIndex, ImageEncoder, Resolution, SampleRate, VideoEncoder, VideoFormat, VideoReaderMetadata
 
 
 def run_ffmpeg(commands : List[Command]) -> subprocess.Popen[Buffer]:
@@ -60,7 +60,7 @@ def await_process(process : subprocess.Popen[Buffer]) -> subprocess.Popen[Buffer
 	return process
 
 
-def create_video_reader(video_path : str, frame_index : int, video_metadata : VideoReaderMetadata) -> subprocess.Popen[Buffer]:
+def create_video_reader(video_path : str, frame_index : FrameIndex, video_metadata : VideoReaderMetadata) -> subprocess.Popen[Buffer]:
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.seek_to(frame_index / video_metadata.get('fps')),
 		ffmpeg_builder.set_input(video_path),
@@ -150,7 +150,7 @@ def get_static_available_encoder_set() -> EncoderSet:
 	return get_available_encoder_set()
 
 
-def extract_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : int, media_end : int) -> bool:
+def extract_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	color_transfer = ffprobe.extract_static_video_metadata(target_path).get('color_transfer')
 	extract_frame_total = vision.predict_video_frame_total(target_path, temp_video_fps, media_start, media_end)
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
@@ -185,7 +185,7 @@ def extract_frames(target_path : str, output_path : str, temp_video_resolution :
 			return await_process(process).returncode == 0
 
 
-def spawn_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : int, media_end : int) -> bool:
+def spawn_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	spawn_frame_total = media_end - media_start
 	duration = spawn_frame_total / temp_video_fps
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
@@ -256,7 +256,7 @@ def read_audio_buffer(target_path : str, audio_sample_rate : SampleRate, audio_s
 	return None
 
 
-def restore_audio(target_path : str, output_path : str, media_start : int, media_end : int) -> bool:
+def restore_audio(target_path : str, output_path : str, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	output_audio_encoder = state_manager.get_item('output_audio_encoder')
 	output_audio_quality = state_manager.get_item('output_audio_quality')
 	output_audio_volume = state_manager.get_item('output_audio_volume')
@@ -308,7 +308,7 @@ def replace_audio(audio_path : str, output_path : str) -> bool:
 	return await_process(run_ffmpeg(commands)).returncode == 0
 
 
-def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, output_video_fps : Fps, output_video_resolution : Resolution, media_start : int, media_end : int) -> bool:
+def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, output_video_fps : Fps, output_video_resolution : Resolution, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	output_video_encoder = state_manager.get_item('output_video_encoder')
 	output_video_quality = state_manager.get_item('output_video_quality')
 	output_video_preset = state_manager.get_item('output_video_preset')

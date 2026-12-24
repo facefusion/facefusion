@@ -15,6 +15,7 @@ Scale : TypeAlias = float
 Score : TypeAlias = float
 Distance : TypeAlias = float
 Angle : TypeAlias = int
+FrameIndex : TypeAlias = int
 
 Detection : TypeAlias = NDArray[Any]
 Prediction : TypeAlias = NDArray[Any]
@@ -62,7 +63,7 @@ FaceSet = TypedDict('FaceSet',
 	'faces': NotRequired[List[Face]]
 })
 FaceStore : TypeAlias = Dict[str, FaceSet]
-FaceTrack : TypeAlias = Dict[int, Face]
+FaceTrack : TypeAlias = Dict[FrameIndex, Face]
 
 Language = Literal['en']
 Locales : TypeAlias = Dict[Language, Dict[str, Any]]
@@ -82,7 +83,7 @@ ColorSpace = Literal['bt601', 'bt709', 'bt2020']
 ColorTransfer : TypeAlias = str
 
 VisionFrame : TypeAlias = NDArray[Any]
-VisionFrameSet : TypeAlias = Dict[int, VisionFrame]
+VisionFrameSet : TypeAlias = Dict[FrameIndex, VisionFrame]
 
 Anchors : TypeAlias = NDArray[Any]
 Points : TypeAlias = NDArray[Any]
@@ -274,7 +275,7 @@ FaceSelectorMode = Literal['many', 'one', 'reference']
 FaceSelectorOrder = Literal['left-right', 'right-left', 'top-bottom', 'bottom-top', 'small-large', 'large-small', 'best-worst', 'worst-best']
 FacePointer = TypedDict('FacePointer',
 {
-	'frame_index' : int,
+	'frame_index' : FrameIndex,
 	'face_position' : int
 })
 FacePointerSet : TypeAlias = Dict[int, List[FacePointer]]
@@ -295,7 +296,7 @@ VideoFormat = Literal['avi', 'm4v', 'mkv', 'mov', 'mp4', 'mpeg', 'mxf', 'webm', 
 TempFrameFormat = Literal['bmp', 'jpeg', 'png', 'tiff']
 TempPixelFormat = Literal['bgr24', 'bgra']
 
-FrameSet : TypeAlias = Dict[int, str]
+FrameSet : TypeAlias = Dict[FrameIndex, str]
 
 AudioEncoder = Literal['flac', 'aac', 'libmp3lame', 'libopus', 'libvorbis', 'pcm_s16le', 'pcm_s32le']
 ImageEncoder = Literal['bmp', 'mjpeg', 'png', 'tiff', 'libwebp']
@@ -347,7 +348,7 @@ VideoReader = TypedDict('VideoReader',
 	'file_path' : str,
 	'process' : subprocess.Popen[Buffer],
 	'metadata' : VideoReaderMetadata,
-	'frame_index' : int
+	'frame_index' : FrameIndex
 })
 VideoReaderSet : TypeAlias = Dict[str, VideoReader]
 VideoWriter = TypedDict('VideoWriter',
@@ -734,8 +735,8 @@ State = TypedDict('State',
 	'face_mask_blur' : float,
 	'face_mask_padding' : Space,
 	'voice_extractor_model' : VoiceExtractorModel,
-	'media_start' : int,
-	'media_end' : int,
+	'media_start' : FrameIndex,
+	'media_end' : FrameIndex,
 	'temp_frame_format' : TempFrameFormat,
 	'temp_pixel_format' : TempPixelFormat,
 	'target_frame_amount' : int,
