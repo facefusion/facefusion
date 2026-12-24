@@ -20,22 +20,22 @@ from facefusion.workflows.core import conditional_get_reference_vision_frames, c
 
 
 def analyse_video() -> ErrorCode:
-	trim_frame_start, trim_frame_end = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+	media_start, media_end = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 
-	if content_analyser.analyse_video(state_manager.get_item('target_path'), trim_frame_start, trim_frame_end):
+	if content_analyser.analyse_video(state_manager.get_item('target_path'), media_start, media_end):
 		return 3
 	return 0
 
 
 def create_temp_frames() -> ErrorCode:
-	trim_frame_start, trim_frame_end = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+	media_start, media_end = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 	output_video_resolution = scale_resolution(detect_video_resolution(state_manager.get_item('target_path')), state_manager.get_item('output_video_scale'))
 	temp_video_resolution = restrict_video_resolution(state_manager.get_item('target_path'), output_video_resolution)
 	temp_video_fps = restrict_video_fps(state_manager.get_item('target_path'), state_manager.get_item('output_video_fps'))
 
 	logger.info(translator.get('extracting_frames').format(resolution = pack_resolution(temp_video_resolution), fps = temp_video_fps), __name__)
 
-	if ffmpeg.extract_frames(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_resolution, temp_video_fps, trim_frame_start, trim_frame_end):
+	if ffmpeg.extract_frames(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_resolution, temp_video_fps, media_start, media_end):
 		logger.debug(translator.get('extracting_frames_succeeded'), __name__)
 	else:
 		if process_manager.is_stopping():
@@ -68,12 +68,12 @@ def process_memory_frame(frame_index : int, temp_video_resolution : Resolution, 
 
 
 def process_memory_frames() -> ErrorCode:
-	trim_frame_start, trim_frame_end = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+	media_start, media_end = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 	output_video_resolution = scale_resolution(detect_video_resolution(state_manager.get_item('target_path')), state_manager.get_item('output_video_scale'))
 	temp_video_resolution = restrict_video_resolution(state_manager.get_item('target_path'), output_video_resolution)
 	temp_video_fps = restrict_video_fps(state_manager.get_item('target_path'), state_manager.get_item('output_video_fps'))
-	temp_frame_total = predict_video_frame_total(state_manager.get_item('target_path'), temp_video_fps, trim_frame_start, trim_frame_end)
-	temp_frame_range = range(trim_frame_start, trim_frame_start + temp_frame_total)
+	temp_frame_total = predict_video_frame_total(state_manager.get_item('target_path'), temp_video_fps, media_start, media_end)
+	temp_frame_range = range(media_start, media_start + temp_frame_total)
 
 	if temp_frame_range:
 		video_writer = video_manager.get_writer(state_manager.get_item('output_path'), temp_video_fps, output_video_resolution, output_video_resolution, state_manager.get_item('output_video_fps'))
@@ -128,13 +128,13 @@ def process_memory_frames() -> ErrorCode:
 
 
 def merge_frames() -> ErrorCode:
-	trim_frame_start, trim_frame_end = conditional_restrict_range()
+	media_start, media_end = conditional_restrict_range()
 	output_video_resolution = conditional_scale_resolution()
 	temp_video_fps = conditional_restrict_video_fps()
 	output_fps = conditional_get_output_fps()
 
 	logger.info(translator.get('merging_video').format(resolution = pack_resolution(output_video_resolution), fps = output_fps), __name__)
-	if ffmpeg.merge_video(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_fps, output_fps, output_video_resolution, trim_frame_start, trim_frame_end):
+	if ffmpeg.merge_video(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_fps, output_fps, output_video_resolution, media_start, media_end):
 		logger.debug(translator.get('merging_video_succeeded'), __name__)
 	else:
 		if process_manager.is_stopping():
@@ -145,7 +145,7 @@ def merge_frames() -> ErrorCode:
 
 
 def restore_audio() -> ErrorCode:
-	trim_frame_start, trim_frame_end = conditional_restrict_range()
+	media_start, media_end = conditional_restrict_range()
 
 	if state_manager.get_item('output_audio_volume') == 0:
 		logger.info(translator.get('skipping_audio'), __name__)
@@ -163,7 +163,7 @@ def restore_audio() -> ErrorCode:
 				logger.warn(translator.get('replacing_audio_skipped'), __name__)
 				move_temp_file(state_manager.get_temp_path(), state_manager.get_item('output_path'))
 		else:
-			if ffmpeg.restore_audio(state_manager.get_item('target_path'), state_manager.get_item('output_path'), trim_frame_start, trim_frame_end):
+			if ffmpeg.restore_audio(state_manager.get_item('target_path'), state_manager.get_item('output_path'), media_start, media_end):
 				conditional_clear_video_pool()
 				logger.debug(translator.get('restoring_audio_succeeded'), __name__)
 			else:
@@ -190,9 +190,9 @@ def conditional_clear_video_pool() -> None:
 
 def conditional_restrict_range() -> Tuple[int, int]:
 	if state_manager.get_item('workflow_mode') == 'image-to-video':
-		return restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+		return restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 	source_audio_path = get_first(filter_audio_paths(state_manager.get_item('source_paths')))
-	return restrict_audio_range(source_audio_path, state_manager.get_item('output_audio_fps'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+	return restrict_audio_range(source_audio_path, state_manager.get_item('output_audio_fps'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 
 
 def conditional_restrict_video_fps() -> Fps:

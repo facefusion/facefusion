@@ -621,10 +621,10 @@ def create_frame_extraction_program() -> ArgumentParser:
 	capability_store.register_capability_set(
 		[
 			group_frame_extraction.add_argument(
-				'--trim-frame-start',
-				help = translator.get('help.trim_frame_start'),
+				'--media-start',
+				help = translator.get('help.media_start'),
 				type = int,
-				default = facefusion.config.get_int_value('frame_extraction', 'trim_frame_start')
+				default = facefusion.config.get_int_value('frame_extraction', 'media_start')
 			)
 		],
 		scopes = [ 'api', 'cli' ],
@@ -633,10 +633,10 @@ def create_frame_extraction_program() -> ArgumentParser:
 	capability_store.register_capability_set(
 		[
 			group_frame_extraction.add_argument(
-				'--trim-frame-end',
-				help = translator.get('help.trim_frame_end'),
+				'--media-end',
+				help = translator.get('help.media_end'),
 				type = int,
-				default = facefusion.config.get_int_value('frame_extraction', 'trim_frame_end')
+				default = facefusion.config.get_int_value('frame_extraction', 'media_end')
 			)
 		],
 		scopes = [ 'api', 'cli' ],

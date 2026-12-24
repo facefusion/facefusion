@@ -52,9 +52,9 @@ def conditional_get_source_audio_frame(frame_index : int) -> AudioFrame:
 		fps = state_manager.get_item('output_audio_fps')
 
 		if state_manager.get_item('workflow_mode') == 'image-to-video':
-			trim_frame_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+			media_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 			fps = restrict_video_fps(state_manager.get_item('target_path'), state_manager.get_item('output_video_fps'))
-			frame_index = frame_index - trim_frame_start
+			frame_index = frame_index - media_start
 
 		source_audio_frame = get_audio_frame(source_audio_path, fps, frame_index)
 
@@ -70,9 +70,9 @@ def conditional_get_source_voice_frame(frame_index : int) -> AudioFrame:
 		temp_fps = state_manager.get_item('output_audio_fps')
 
 		if state_manager.get_item('workflow_mode') == 'image-to-video':
-			trim_frame_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+			media_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 			temp_fps = restrict_video_fps(state_manager.get_item('target_path'), state_manager.get_item('output_video_fps'))
-			frame_index = frame_index - trim_frame_start
+			frame_index = frame_index - media_start
 
 		source_voice_frame = get_voice_frame(source_audio_path, temp_fps, frame_index)
 
@@ -100,10 +100,10 @@ def conditional_get_reference_vision_frame(reference_frame_index : int) -> Visio
 
 def conditional_get_target_vision_frames(frame_index : int) -> List[VisionFrame]:
 	if state_manager.get_item('workflow_mode') in [ 'image-to-video', 'image-to-video:frames' ]:
-		trim_frame_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('trim_frame_start'), state_manager.get_item('trim_frame_end'))
+		media_start, _ = restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 		temp_video_fps = restrict_video_fps(state_manager.get_item('target_path'), state_manager.get_item('output_video_fps'))
 		video_fps = detect_video_fps(state_manager.get_item('target_path'))
-		temp_frame_index = resolve_extract_frame_index(video_fps, temp_video_fps, trim_frame_start) + frame_index - trim_frame_start
+		temp_frame_index = resolve_extract_frame_index(video_fps, temp_video_fps, media_start) + frame_index - media_start
 		video_frame_index = resolve_target_frame_index(video_fps, temp_video_fps, temp_frame_index)
 
 		return select_video_frames(state_manager.get_item('target_path'), video_frame_index, state_manager.get_item('target_frame_amount'))

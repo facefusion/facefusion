@@ -157,12 +157,12 @@ def analyse_image(image_path : str) -> bool:
 
 
 @lru_cache()
-def analyse_video(video_path : str, trim_frame_start : int, trim_frame_end : int) -> bool:
-	frame_range = range(trim_frame_start, trim_frame_end)
+def analyse_video(video_path : str, media_start : int, media_end : int) -> bool:
+	frame_range = range(media_start, media_end)
 	video_reader = video_manager.get_reader(video_path, 'analyse_video')
 
-	if trim_frame_start > 0:
-		video_manager.seek_video_reader(video_reader, trim_frame_start)
+	if media_start > 0:
+		video_manager.seek_video_reader(video_reader, media_start)
 
 	time_current = time.monotonic()
 	with process_manager.stage('analyse', translator.get('analysing'),

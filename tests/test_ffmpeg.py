@@ -235,12 +235,12 @@ def test_extract_frames() -> None:
 		(get_test_example_file('target-240p-60fps.mp4'), get_test_example_file('test-extract-frames-0-100.mp4'), 0, 100, 50)
 	]
 
-	for target_path, output_path, trim_frame_start, trim_frame_end, frame_total in test_set:
+	for target_path, output_path, media_start, media_end, frame_total in test_set:
 		create_temp_directory(state_manager.get_temp_path(), output_path)
 
-		assert extract_frames(target_path, output_path, (452, 240), 30.0, trim_frame_start, trim_frame_end) is True
+		assert extract_frames(target_path, output_path, (452, 240), 30.0, media_start, media_end) is True
 		assert len(resolve_temp_frame_paths(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'))) == frame_total
-		assert predict_video_frame_total(target_path, 30.0, trim_frame_start, trim_frame_end) == frame_total
+		assert predict_video_frame_total(target_path, 30.0, media_start, media_end) == frame_total
 
 		clear_temp_directory(state_manager.get_temp_path(), output_path)
 
@@ -255,10 +255,10 @@ def test_spawn_frames() -> None:
 		(get_test_example_file('source.jpg'), get_test_example_file('test-spawn-frames-100-200.mp4'), 100, 200, 30.0, 100)
 	]
 
-	for target_path, output_path, trim_frame_start, trim_frame_end, temp_video_fps, frame_total in test_set:
+	for target_path, output_path, media_start, media_end, temp_video_fps, frame_total in test_set:
 		create_temp_directory(state_manager.get_temp_path(), output_path)
 
-		assert spawn_frames(target_path, output_path, (452, 240), temp_video_fps, trim_frame_start, trim_frame_end) is True
+		assert spawn_frames(target_path, output_path, (452, 240), temp_video_fps, media_start, media_end) is True
 		assert len(resolve_temp_frame_paths(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'))) == frame_total
 
 		clear_temp_directory(state_manager.get_temp_path(), output_path)

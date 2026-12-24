@@ -167,6 +167,6 @@ def detect_audio_duration(audio_path : str) -> Duration:
 	return 0
 
 
-def restrict_audio_range(audio_path : str, fps : Fps, trim_frame_start : Optional[int], trim_frame_end : Optional[int]) -> Tuple[int, int]:
+def restrict_audio_range(audio_path : str, fps : Fps, media_start : Optional[int], media_end : Optional[int]) -> Tuple[int, int]:
 	audio_frame_total = count_audio_frame_total(audio_path, fps)
-	return normalize_range(audio_frame_total, trim_frame_start, trim_frame_end)
+	return normalize_range(audio_frame_total, media_start, media_end)

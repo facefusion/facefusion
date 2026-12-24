@@ -150,9 +150,9 @@ def get_static_available_encoder_set() -> EncoderSet:
 	return get_available_encoder_set()
 
 
-def extract_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, trim_frame_start : int, trim_frame_end : int) -> bool:
+def extract_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : int, media_end : int) -> bool:
 	color_transfer = ffprobe.extract_static_video_metadata(target_path).get('color_transfer')
-	extract_frame_total = vision.predict_video_frame_total(target_path, temp_video_fps, trim_frame_start, trim_frame_end)
+	extract_frame_total = vision.predict_video_frame_total(target_path, temp_video_fps, media_start, media_end)
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.set_input(target_path),
@@ -160,11 +160,11 @@ def extract_frames(target_path : str, output_path : str, temp_video_resolution :
 		ffmpeg_builder.set_frame_quality(0),
 		ffmpeg_builder.enforce_pixel_format('rgb24'),
 		ffmpeg_builder.concat(
-			ffmpeg_builder.select_frame_range(trim_frame_start, trim_frame_end, temp_video_fps),
+			ffmpeg_builder.select_frame_range(media_start, media_end, temp_video_fps),
 			ffmpeg_builder.restrict_color_transfer(color_transfer)
 		),
 		ffmpeg_builder.prevent_frame_drop(),
-		ffmpeg_builder.set_start_number(trim_frame_start),
+		ffmpeg_builder.set_start_number(media_start),
 		ffmpeg_builder.set_output(temp_frames_pattern),
 		ffmpeg_builder.set_progress(),
 		ffmpeg_builder.cast_stream()
@@ -185,8 +185,8 @@ def extract_frames(target_path : str, output_path : str, temp_video_resolution :
 			return await_process(process).returncode == 0
 
 
-def spawn_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, trim_frame_start : int, trim_frame_end : int) -> bool:
-	spawn_frame_total = trim_frame_end - trim_frame_start
+def spawn_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : int, media_end : int) -> bool:
+	spawn_frame_total = media_end - media_start
 	duration = spawn_frame_total / temp_video_fps
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
 	commands = ffmpeg_builder.chain(
@@ -256,7 +256,7 @@ def read_audio_buffer(target_path : str, audio_sample_rate : SampleRate, audio_s
 	return None
 
 
-def restore_audio(target_path : str, output_path : str, trim_frame_start : int, trim_frame_end : int) -> bool:
+def restore_audio(target_path : str, output_path : str, media_start : int, media_end : int) -> bool:
 	output_audio_encoder = state_manager.get_item('output_audio_encoder')
 	output_audio_quality = state_manager.get_item('output_audio_quality')
 	output_audio_volume = state_manager.get_item('output_audio_volume')
@@ -269,7 +269,7 @@ def restore_audio(target_path : str, output_path : str, trim_frame_start : int, 
 	output_audio_encoder = fix_audio_encoder(temp_video_format, output_audio_encoder)
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.set_input(temp_video_path),
-		ffmpeg_builder.select_media_range(trim_frame_start, trim_frame_end, target_video_fps),
+		ffmpeg_builder.select_media_range(media_start, media_end, target_video_fps),
 		ffmpeg_builder.set_input(target_path),
 		ffmpeg_builder.copy_video_encoder(),
 		ffmpeg_builder.set_audio_encoder(output_audio_encoder),
@@ -308,11 +308,11 @@ def replace_audio(audio_path : str, output_path : str) -> bool:
 	return await_process(run_ffmpeg(commands)).returncode == 0
 
 
-def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, output_video_fps : Fps, output_video_resolution : Resolution, trim_frame_start : int, trim_frame_end : int) -> bool:
+def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, output_video_fps : Fps, output_video_resolution : Resolution, media_start : int, media_end : int) -> bool:
 	output_video_encoder = state_manager.get_item('output_video_encoder')
 	output_video_quality = state_manager.get_item('output_video_quality')
 	output_video_preset = state_manager.get_item('output_video_preset')
-	merge_frame_total = vision.predict_video_frame_total(target_path, output_video_fps, trim_frame_start, trim_frame_end)
+	merge_frame_total = vision.predict_video_frame_total(target_path, output_video_fps, media_start, media_end)
 	temp_video_path = get_temp_file_path(state_manager.get_temp_path(), output_path)
 	temp_video_format = cast(VideoFormat, get_file_format(output_path))
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
@@ -320,7 +320,7 @@ def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, outp
 	output_video_encoder = fix_video_encoder(temp_video_format, output_video_encoder)
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.set_input_fps(temp_video_fps),
-		ffmpeg_builder.set_start_number(trim_frame_start),
+		ffmpeg_builder.set_start_number(media_start),
 		ffmpeg_builder.set_input(temp_frames_pattern),
 		ffmpeg_builder.set_media_resolution(vision.pack_resolution(output_video_resolution)),
 		ffmpeg_builder.set_video_encoder(output_video_encoder),

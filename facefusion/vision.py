@@ -114,12 +114,12 @@ def count_video_frame_total(video_path : str) -> int:
 	return 0
 
 
-def predict_video_frame_total(video_path : str, fps : Fps, trim_frame_start : int, trim_frame_end : int) -> int:
+def predict_video_frame_total(video_path : str, fps : Fps, media_start : int, media_end : int) -> int:
 	if is_video(video_path):
 		video_fps = detect_video_fps(video_path)
-		trim_frame_start, trim_frame_end = restrict_video_range(video_path, trim_frame_start, trim_frame_end)
-		extract_frame_start = resolve_extract_frame_index(video_fps, fps, trim_frame_start)
-		extract_frame_end = resolve_extract_frame_index(video_fps, fps, trim_frame_end)
+		media_start, media_end = restrict_video_range(video_path, media_start, media_end)
+		extract_frame_start = resolve_extract_frame_index(video_fps, fps, media_start)
+		extract_frame_end = resolve_extract_frame_index(video_fps, fps, media_end)
 
 		return extract_frame_end - extract_frame_start
 	return 0
@@ -157,9 +157,9 @@ def detect_video_duration(video_path : str) -> Duration:
 	return 0
 
 
-def restrict_video_range(video_path : str, trim_frame_start : Optional[int], trim_frame_end : Optional[int]) -> Tuple[int, int]:
+def restrict_video_range(video_path : str, media_start : Optional[int], media_end : Optional[int]) -> Tuple[int, int]:
 	video_frame_total = count_video_frame_total(video_path)
-	return normalize_range(video_frame_total, trim_frame_start, trim_frame_end)
+	return normalize_range(video_frame_total, media_start, media_end)
 
 
 def detect_video_resolution(video_path : str) -> Optional[Resolution]:
