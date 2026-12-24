@@ -69,7 +69,7 @@ Language = Literal['en']
 Locales : TypeAlias = Dict[Language, Dict[str, Any]]
 LocalePoolSet : TypeAlias = Dict[str, Locales]
 
-WorkflowMode = Literal['auto', 'audio-to-image:frames', 'audio-to-image:video', 'image-to-image', 'image-to-video', 'image-to-video:frames']
+WorkflowMode = Literal['auto', 'audio-to-image:frames', 'audio-to-image:video', 'image-to-image', 'image-to-image:video', 'image-to-video', 'image-to-video:frames']
 WorkflowStrategy = Literal['disk', 'memory']
 
 CameraCaptureSet : TypeAlias = Dict[str, cv2.VideoCapture]

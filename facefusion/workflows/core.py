@@ -5,12 +5,13 @@ from typing import Deque, List
 
 import numpy
 
+import facefusion.choices
 from facefusion import logger, process_manager, state_manager, thread_helper, translator
 from facefusion.audio import create_empty_audio_frame, get_audio_frame, get_voice_frame
 from facefusion.clis import cli_progress
 from facefusion.common_helper import get_first
 from facefusion.face_selector import collect_face_pointers, decode_face_pointer_set
-from facefusion.filesystem import filter_audio_paths, get_file_extension, has_audio, has_image, has_video
+from facefusion.filesystem import filter_audio_paths, get_file_extension, get_file_format, has_audio, has_image, has_video
 from facefusion.processors.core import get_processors_modules
 from facefusion.temp_helper import clear_temp_directory, create_temp_directory, resolve_temp_frame_set
 from facefusion.types import AudioFrame, ErrorCode, FrameIndex, VisionFrame, WorkflowMode
@@ -30,6 +31,9 @@ def detect_workflow_mode() -> WorkflowMode:
 		if get_file_extension(output_path):
 			return 'audio-to-image:video'
 		return 'audio-to-image:frames'
+
+	if output_path and get_file_format(output_path) in facefusion.choices.video_formats and has_image([ target_path ]):
+		return 'image-to-image:video'
 
 	return 'image-to-image'
 

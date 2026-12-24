@@ -1,23 +1,20 @@
 import os
 
 from facefusion import ffmpeg, logger, process_manager, state_manager, translator
-from facefusion.audio import restrict_audio_range
-from facefusion.common_helper import get_first
-from facefusion.filesystem import are_images, copy_file, create_directory, filter_audio_paths, resolve_file_paths
+from facefusion.filesystem import are_images, copy_file, create_directory, resolve_file_paths
 from facefusion.temp_helper import resolve_temp_frame_paths
 from facefusion.time_helper import calculate_end_time
 from facefusion.types import ErrorCode
 from facefusion.vision import detect_image_resolution, restrict_image_resolution, scale_resolution
+from facefusion.workflows.to_video import conditional_restrict_range
 
 
 def create_temp_frames() -> ErrorCode:
-	output_audio_fps = state_manager.get_item('output_audio_fps')
-	source_audio_path = get_first(filter_audio_paths(state_manager.get_item('source_paths')))
 	output_image_resolution = scale_resolution(detect_image_resolution(state_manager.get_item('target_path')), state_manager.get_item('output_image_scale'))
 	temp_image_resolution = restrict_image_resolution(state_manager.get_item('target_path'), output_image_resolution)
-	media_start, media_end = restrict_audio_range(source_audio_path, output_audio_fps, state_manager.get_item('media_start'), state_manager.get_item('media_end'))
+	media_start, media_end = conditional_restrict_range()
 
-	if ffmpeg.spawn_frames(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_image_resolution, output_audio_fps, media_start, media_end):
+	if ffmpeg.spawn_frames(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_image_resolution, media_start, media_end):
 		logger.debug(translator.get('spawning_frames_succeeded'), __name__)
 	else:
 		if process_manager.is_stopping():

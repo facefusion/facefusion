@@ -1,7 +1,7 @@
 from shutil import which
 
 from facefusion import ffmpeg_builder
-from facefusion.ffmpeg_builder import abort_empty_stream, capture_video, chain, concat, convert_color_space, enforce_pixel_format, keep_video_alpha, restrict_color_transfer, run, seek_to, select_base_layer, select_frame_range, set_audio_quality, set_audio_sample_size, set_faststart, set_output_format, set_stream_mode, set_stream_quality, set_thread_count, set_video_encoder, set_video_fps, set_video_quality, set_video_tag, sync_audio_timestamp
+from facefusion.ffmpeg_builder import abort_empty_stream, capture_video, chain, concat, convert_color_space, enforce_pixel_format, keep_video_alpha, restrict_color_transfer, run, seek_to, select_base_layer, select_frame_range, set_audio_quality, set_audio_sample_size, set_faststart, set_input_fps, set_output_format, set_stream_mode, set_stream_quality, set_thread_count, set_video_encoder, set_video_fps, set_video_quality, set_video_tag, sync_audio_timestamp
 
 
 def test_run() -> None:
@@ -34,6 +34,11 @@ def test_concat() -> None:
 		select_frame_range(0, 100, 30),
 		keep_video_alpha('libvpx-vp9')
 	) == [ '-vf', 'trim=start_frame=0:end_frame=100,fps=30,format=yuva420p' ]
+
+
+def test_set_input_fps() -> None:
+	assert set_input_fps(30) == [ '-r', '30' ]
+	assert set_input_fps(None) == []
 
 
 def test_seek_to() -> None:
@@ -174,6 +179,11 @@ def test_set_video_quality() -> None:
 	assert set_video_quality('hevc_videotoolbox', 0) == [ '-b:v', '1024k' ]
 	assert set_video_quality('hevc_videotoolbox', 50) == [ '-b:v', '25768k' ]
 	assert set_video_quality('hevc_videotoolbox', 100) == [ '-b:v', '50512k' ]
+
+
+def test_set_video_fps() -> None:
+	assert set_video_fps(30) == [ '-vf', 'fps=30' ]
+	assert set_video_fps(None) == []
 
 
 def test_capture_video() -> None:

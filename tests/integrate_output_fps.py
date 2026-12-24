@@ -75,3 +75,14 @@ def test_output_video_fps(workflow_strategy : WorkflowStrategy, output_video_fps
 		expect_vision_frame = read_video_frame(expect_file_path, frame_index)
 
 		assert numpy.array_equal(actual_vision_frame, expect_vision_frame) is True
+
+
+def test_output_image_fps() -> None:
+	commands = [ sys.executable, 'facefusion.py', 'run', '--workflow-mode', 'image-to-image:video', '--jobs-path', get_test_jobs_directory(), '--processors', 'face_debugger', '-t', get_test_example_file('source.jpg'), '--media-start', '25', '--media-end', '75' ]
+
+	assert subprocess.run(commands + [ '-o', get_test_output_path('test-output-image-fps.mp4') ]).returncode == 0
+	assert count_video_frame_total(get_test_output_path('test-output-image-fps.mp4')) == 50
+
+	assert subprocess.run(commands + [ '-o', get_test_output_path('test-output-image-fps-30.mp4'), '--output-video-fps', '30' ]).returncode == 0
+	assert count_video_frame_total(get_test_output_path('test-output-image-fps-30.mp4')) == 50
+	assert detect_video_fps(get_test_output_path('test-output-image-fps-30.mp4')) == 30

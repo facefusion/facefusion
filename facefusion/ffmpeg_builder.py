@@ -51,8 +51,10 @@ def seek_to(time : float) -> List[Command]:
 	return [ '-ss', str(time) ]
 
 
-def set_input_fps(input_fps : Fps) -> List[Command]:
-	return [ '-r', str(input_fps) ]
+def set_input_fps(input_fps : Optional[Fps]) -> List[Command]:
+	if input_fps:
+		return [ '-r', str(input_fps) ]
+	return []
 
 
 def set_start_number(frame_index : FrameIndex) -> List[Command]:
@@ -224,7 +226,6 @@ def sync_audio_timestamp() -> List[Command]:
 def deep_copy_image(image_path : str) -> List[Command]:
 	if get_file_format(image_path) == 'webp':
 		return [ '-q:v', '100' ]
-
 	return [ '-q:v', '0' ]
 
 
@@ -294,8 +295,14 @@ def set_video_preset(video_encoder : VideoEncoder, video_preset : VideoPreset) -
 	return []
 
 
-def set_video_fps(video_fps : Fps) -> List[Command]:
-	return [ '-vf', 'fps=' + str(video_fps) ]
+def set_video_fps(video_fps : Optional[Fps]) -> List[Command]:
+	if video_fps:
+		return [ '-vf', 'fps=' + str(video_fps) ]
+	return []
+
+
+def set_frame_total(frame_total : int) -> List[Command]:
+	return [ '-frames:v', str(frame_total) ]
 
 
 def set_video_duration(video_duration : Duration) -> List[Command]:

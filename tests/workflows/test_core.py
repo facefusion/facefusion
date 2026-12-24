@@ -43,3 +43,11 @@ def test_detect_workflow_mode() -> None:
 	state_manager.init_item('target_path', get_test_example_file('source.jpg'))
 
 	assert detect_workflow_mode() == 'image-to-image'
+
+	state_manager.init_item('output_path', 'output.mp4')
+
+	assert detect_workflow_mode() == 'image-to-image:video'
+
+	state_manager.clear_item('output_path')
+
+	assert detect_workflow_mode() == 'image-to-image'

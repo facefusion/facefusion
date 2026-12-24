@@ -185,16 +185,15 @@ def extract_frames(target_path : str, output_path : str, temp_video_resolution :
 			return await_process(process).returncode == 0
 
 
-def spawn_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : FrameIndex, media_end : FrameIndex) -> bool:
-	spawn_frame_total = media_end - media_start
-	duration = spawn_frame_total / temp_video_fps
+def spawn_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, media_start : FrameIndex, media_end : FrameIndex) -> bool:
+	spawn_frame_total = max(0, media_end - media_start)
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
 	commands = ffmpeg_builder.chain(
 		ffmpeg_builder.set_loop(),
 		ffmpeg_builder.set_input(target_path),
-		ffmpeg_builder.set_video_duration(duration),
-		ffmpeg_builder.set_video_fps(temp_video_fps),
+		ffmpeg_builder.set_frame_total(spawn_frame_total),
 		ffmpeg_builder.set_media_resolution(vision.pack_resolution(temp_video_resolution)),
+		ffmpeg_builder.set_start_number(media_start),
 		ffmpeg_builder.set_output(temp_frames_pattern),
 		ffmpeg_builder.set_progress(),
 		ffmpeg_builder.cast_stream()

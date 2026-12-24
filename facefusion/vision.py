@@ -63,6 +63,12 @@ def detect_image_resolution(image_path : str) -> Optional[Resolution]:
 	return None
 
 
+def restrict_image_range(media_start : Optional[FrameIndex], media_end : Optional[FrameIndex]) -> Tuple[FrameIndex, FrameIndex]:
+	if isinstance(media_end, int):
+		return normalize_range(media_end, media_start, media_end)
+	return 0, 1
+
+
 def restrict_image_resolution(image_path : str, resolution : Resolution) -> Resolution:
 	if is_image(image_path):
 		image_resolution = detect_image_resolution(image_path)

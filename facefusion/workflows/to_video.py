@@ -15,7 +15,7 @@ from facefusion.processors.core import get_processors_modules
 from facefusion.temp_helper import move_temp_file
 from facefusion.time_helper import calculate_end_time
 from facefusion.types import ErrorCode, Fps, FrameIndex, Resolution, VisionFrame
-from facefusion.vision import detect_image_resolution, detect_video_resolution, pack_resolution, predict_video_frame_total, restrict_video_fps, restrict_video_range, restrict_video_resolution, scale_resolution
+from facefusion.vision import detect_image_resolution, detect_video_resolution, pack_resolution, predict_video_frame_total, restrict_image_range, restrict_video_fps, restrict_video_range, restrict_video_resolution, scale_resolution
 from facefusion.workflows.core import conditional_get_reference_vision_frames, conditional_get_target_vision_frames, process_temp_vision_frame
 
 
@@ -175,6 +175,11 @@ def restore_audio() -> ErrorCode:
 	return 0
 
 
+def move_temp_video() -> ErrorCode:
+	move_temp_file(state_manager.get_temp_path(), state_manager.get_item('output_path'))
+	return 0
+
+
 def finalize_video(start_time : float) -> ErrorCode:
 	if is_video(state_manager.get_item('output_path')):
 		logger.info(translator.get('processing_video_succeeded').format(seconds = calculate_end_time(start_time)), __name__)
@@ -191,6 +196,10 @@ def conditional_clear_video_pool() -> None:
 def conditional_restrict_range() -> Tuple[FrameIndex, FrameIndex]:
 	if state_manager.get_item('workflow_mode') == 'image-to-video':
 		return restrict_video_range(state_manager.get_item('target_path'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
+
+	if state_manager.get_item('workflow_mode') == 'image-to-image:video':
+		return restrict_image_range(state_manager.get_item('media_start'), state_manager.get_item('media_end'))
+
 	source_audio_path = get_first(filter_audio_paths(state_manager.get_item('source_paths')))
 	return restrict_audio_range(source_audio_path, state_manager.get_item('output_audio_fps'), state_manager.get_item('media_start'), state_manager.get_item('media_end'))
 

@@ -4,7 +4,7 @@ import pytest
 
 from facefusion import ffmpeg, ffmpeg_builder, process_manager, state_manager, video_manager
 from facefusion.download import conditional_download
-from facefusion.vision import calculate_histogram_difference, count_video_frame_total, detect_frame_orientation, detect_image_resolution, detect_video_duration, detect_video_fps, detect_video_resolution, fit_contain_frame, fit_cover_frame, match_frame_color, normalize_resolution, pack_resolution, predict_video_frame_total, read_image, read_video_frame, resolve_extract_frame_index, resolve_target_frame_index, restrict_frame, restrict_image_resolution, restrict_video_fps, restrict_video_range, restrict_video_resolution, scale_resolution, select_video_frames, unpack_resolution, write_image
+from facefusion.vision import calculate_histogram_difference, count_video_frame_total, detect_frame_orientation, detect_image_resolution, detect_video_duration, detect_video_fps, detect_video_resolution, fit_contain_frame, fit_cover_frame, match_frame_color, normalize_resolution, pack_resolution, predict_video_frame_total, read_image, read_video_frame, resolve_extract_frame_index, resolve_target_frame_index, restrict_frame, restrict_image_range, restrict_image_resolution, restrict_video_fps, restrict_video_range, restrict_video_resolution, scale_resolution, select_video_frames, unpack_resolution, write_image
 from tests.assert_helper import get_test_example_file, get_test_examples_directory, get_test_output_path, prepare_test_output_directory
 
 
@@ -123,6 +123,13 @@ def test_detect_image_resolution() -> None:
 	assert detect_image_resolution(get_test_example_file('target-1080p.jpg')) == (2048, 1080)
 	assert detect_image_resolution(get_test_example_file('target-1080p-90deg.jpg')) == (1080, 2048)
 	assert detect_image_resolution('invalid') is None
+
+
+def test_restrict_image_range() -> None:
+	assert restrict_image_range(25, 75) == (25, 75)
+	assert restrict_image_range(None, 75) == (0, 75)
+	assert restrict_image_range(100, 75) == (75, 75)
+	assert restrict_image_range(None, None) == (0, 1)
 
 
 def test_restrict_image_resolution() -> None:
