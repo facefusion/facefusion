@@ -238,7 +238,7 @@ def test_extract_frames() -> None:
 	for target_path, output_path, media_start, media_end, frame_total in test_set:
 		create_temp_directory(state_manager.get_temp_path(), output_path)
 
-		assert extract_frames(target_path, output_path, (452, 240), 30.0, media_start, media_end) is True
+		assert extract_frames(target_path, output_path, 30.0, (452, 240), media_start, media_end) is True
 		assert len(resolve_temp_frame_paths(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'))) == frame_total
 		assert predict_video_frame_total(target_path, 30.0, media_start, media_end) == frame_total
 
@@ -346,9 +346,9 @@ def test_merge_video() -> None:
 			state_manager.init_item('output_video_fps', 25.0)
 			state_manager.init_item('output_video_encoder', output_video_encoder)
 			create_temp_directory(state_manager.get_temp_path(), output_path)
-			extract_frames(target_path, output_path, (452, 240), 25.0, 0, 1)
+			extract_frames(target_path, output_path, 25.0, (452, 240), 0, 1)
 
-			assert merge_video(target_path, output_path, 25.0, 25.0, (452, 240), 0, 1) is True
+			assert merge_video(target_path, output_path, 25.0, 25.0, (452, 240), (452, 240), 0, 1) is True
 
 			clear_temp_directory(state_manager.get_temp_path(), output_path)
 

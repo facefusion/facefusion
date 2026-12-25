@@ -5,7 +5,7 @@ from typing import List, Optional
 import numpy
 
 from facefusion.filesystem import get_file_format
-from facefusion.types import AudioEncoder, ColorSpace, ColorTransfer, Command, CommandSet, Duration, Fps, FrameIndex, SampleRate, StreamMode, VideoEncoder, VideoFormat, VideoPreset
+from facefusion.types import AudioEncoder, ColorSpace, ColorTransfer, Command, CommandSet, Duration, Fps, FrameIndex, Resolution, SampleRate, StreamMode, VideoEncoder, VideoFormat, VideoPreset
 
 
 def run(commands : List[Command]) -> List[Command]:
@@ -307,6 +307,14 @@ def set_frame_total(frame_total : int) -> List[Command]:
 
 def set_video_duration(video_duration : Duration) -> List[Command]:
 	return [ '-t', str(video_duration) ]
+
+
+def fit_video_resolution(temp_video_resolution : Resolution, output_video_resolution : Resolution) -> List[Command]:
+	video_width, video_height = output_video_resolution
+
+	if not temp_video_resolution == output_video_resolution:
+		return [ '-vf', 'scale=' + str(video_width) + ':' + str(video_height) + ':force_original_aspect_ratio=decrease,pad=' + str(video_width) + ':' + str(video_height) + ':-1:-1,setsar=0' ]
+	return []
 
 
 def keep_video_alpha(video_encoder : VideoEncoder) -> List[Command]:

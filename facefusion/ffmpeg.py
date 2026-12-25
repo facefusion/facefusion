@@ -74,7 +74,7 @@ def create_video_reader(video_path : str, frame_index : FrameIndex, video_metada
 	return open_ffmpeg(commands)
 
 
-def create_video_writer(target_path : str, temp_video_fps : Fps, temp_video_resolution : Resolution, output_video_resolution : Resolution, output_video_fps : Fps) -> subprocess.Popen[Buffer]:
+def create_video_writer(target_path : str, temp_video_fps : Fps, output_video_fps : Fps, temp_video_resolution : Resolution, output_video_resolution : Resolution) -> subprocess.Popen[Buffer]:
 	output_video_encoder = state_manager.get_item('output_video_encoder')
 	output_video_quality = state_manager.get_item('output_video_quality')
 	output_video_preset = state_manager.get_item('output_video_preset')
@@ -95,6 +95,7 @@ def create_video_writer(target_path : str, temp_video_fps : Fps, temp_video_reso
 		ffmpeg_builder.set_video_quality(output_video_encoder, output_video_quality),
 		ffmpeg_builder.set_video_preset(output_video_encoder, output_video_preset),
 		ffmpeg_builder.concat(
+			ffmpeg_builder.fit_video_resolution(temp_video_resolution, output_video_resolution),
 			ffmpeg_builder.set_video_fps(output_video_fps),
 			ffmpeg_builder.convert_color_space('bt709')
 		),
@@ -150,7 +151,7 @@ def get_static_available_encoder_set() -> EncoderSet:
 	return get_available_encoder_set()
 
 
-def extract_frames(target_path : str, output_path : str, temp_video_resolution : Resolution, temp_video_fps : Fps, media_start : FrameIndex, media_end : FrameIndex) -> bool:
+def extract_frames(target_path : str, output_path : str, temp_video_fps : Fps, temp_video_resolution : Resolution, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	color_transfer = ffprobe.extract_static_video_metadata(target_path).get('color_transfer')
 	extract_frame_total = vision.predict_video_frame_total(target_path, temp_video_fps, media_start, media_end)
 	temp_frames_pattern = get_temp_frames_pattern(state_manager.get_temp_path(), output_path, state_manager.get_item('temp_frame_format'), '%08d')
@@ -307,7 +308,7 @@ def replace_audio(audio_path : str, output_path : str) -> bool:
 	return await_process(run_ffmpeg(commands)).returncode == 0
 
 
-def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, output_video_fps : Fps, output_video_resolution : Resolution, media_start : FrameIndex, media_end : FrameIndex) -> bool:
+def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, output_video_fps : Fps, temp_video_resolution : Resolution, output_video_resolution : Resolution, media_start : FrameIndex, media_end : FrameIndex) -> bool:
 	output_video_encoder = state_manager.get_item('output_video_encoder')
 	output_video_quality = state_manager.get_item('output_video_quality')
 	output_video_preset = state_manager.get_item('output_video_preset')
@@ -327,6 +328,7 @@ def merge_video(target_path : str, output_path : str, temp_video_fps : Fps, outp
 		ffmpeg_builder.set_video_quality(output_video_encoder, output_video_quality),
 		ffmpeg_builder.set_video_preset(output_video_encoder, output_video_preset),
 		ffmpeg_builder.concat(
+			ffmpeg_builder.fit_video_resolution(temp_video_resolution, output_video_resolution),
 			ffmpeg_builder.set_video_fps(output_video_fps),
 			ffmpeg_builder.keep_video_alpha(output_video_encoder),
 			ffmpeg_builder.convert_color_space('bt709')

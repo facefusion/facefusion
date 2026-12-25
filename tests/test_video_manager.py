@@ -169,16 +169,16 @@ def test_close_video_reader() -> None:
 def test_get_writer() -> None:
 	target_path = get_test_example_file('target-240p-25fps.mp4')
 	create_temp_directory(state_manager.get_temp_path(), target_path)
-	video_writer = get_writer(target_path, 25.0, (426, 226), (426, 226), 25.0)
+	video_writer = get_writer(target_path, 25.0, 25.0, (426, 226), (426, 226))
 
-	assert get_writer(target_path, 25.0, (426, 226), (426, 226), 25.0) is video_writer
+	assert get_writer(target_path, 25.0, 25.0, (426, 226), (426, 226)) is video_writer
 
 
 def test_write_video_frame() -> None:
 	target_path = get_test_example_file('target-240p-25fps.mp4')
 	create_temp_directory(state_manager.get_temp_path(), target_path)
 	video_reader = get_reader(target_path, 'read_video_frame')
-	video_writer = get_writer(target_path, 25.0, (426, 226), (426, 226), 25.0)
+	video_writer = get_writer(target_path, 25.0, 25.0, (426, 226), (426, 226))
 
 	for frame_index in range(25):
 		write_video_frame(video_writer, read_video_frame(video_reader))
@@ -198,7 +198,7 @@ def test_close_video_writer() -> None:
 	target_path = get_test_example_file('target-240p-30fps.mp4')
 	create_temp_directory(state_manager.get_temp_path(), target_path)
 	video_reader = get_reader(target_path, 'read_video_frame')
-	video_writer = get_writer(target_path, 30.0, (426, 226), (426, 226), 30.0)
+	video_writer = get_writer(target_path, 30.0, 30.0, (426, 226), (426, 226))
 
 	write_video_frame(video_writer, read_video_frame(video_reader))
 
@@ -209,7 +209,7 @@ def test_clear() -> None:
 	target_path = get_test_example_file('target-240p-25fps.mp4')
 	create_temp_directory(state_manager.get_temp_path(), target_path)
 	video_reader = get_reader(target_path, 'select_video_frames')
-	video_writer = get_writer(target_path, 25.0, (426, 226), (426, 226), 25.0)
+	video_writer = get_writer(target_path, 25.0, 25.0, (426, 226), (426, 226))
 
 	read_video_frames(video_reader, 0, 4)
 	write_video_frame(video_writer, read_video_frame(video_reader))

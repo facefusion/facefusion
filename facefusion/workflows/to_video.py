@@ -1,7 +1,7 @@
 import time
 from collections import deque
 from concurrent.futures import Future
-from typing import Deque, Tuple
+from typing import Deque, List, Tuple
 
 import cv2
 import numpy
@@ -11,6 +11,7 @@ from facefusion.audio import restrict_audio_range
 from facefusion.clis import cli_progress
 from facefusion.common_helper import get_first, get_middle
 from facefusion.filesystem import filter_audio_paths, is_video
+from facefusion.jobs import job_manager, job_runner
 from facefusion.processors.core import get_processors_modules
 from facefusion.temp_helper import move_temp_file
 from facefusion.time_helper import calculate_end_time
@@ -35,7 +36,7 @@ def create_temp_frames() -> ErrorCode:
 
 	logger.info(translator.get('extracting_frames').format(resolution = pack_resolution(temp_video_resolution), fps = temp_video_fps), __name__)
 
-	if ffmpeg.extract_frames(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_resolution, temp_video_fps, media_start, media_end):
+	if ffmpeg.extract_frames(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_fps, temp_video_resolution, media_start, media_end):
 		logger.debug(translator.get('extracting_frames_succeeded'), __name__)
 	else:
 		if process_manager.is_stopping():
@@ -76,7 +77,7 @@ def process_memory_frames() -> ErrorCode:
 	temp_frame_range = range(media_start, media_start + temp_frame_total)
 
 	if temp_frame_range:
-		video_writer = video_manager.get_writer(state_manager.get_item('output_path'), temp_video_fps, output_video_resolution, output_video_resolution, state_manager.get_item('output_video_fps'))
+		video_writer = video_manager.get_writer(state_manager.get_item('output_path'), temp_video_fps, state_manager.get_item('output_video_fps'), output_video_resolution, conditional_match_resolution())
 
 		time_current = time.monotonic()
 		with process_manager.stage('infer', translator.get('processing'),
@@ -129,12 +130,13 @@ def process_memory_frames() -> ErrorCode:
 
 def merge_frames() -> ErrorCode:
 	media_start, media_end = conditional_restrict_range()
-	output_video_resolution = conditional_scale_resolution()
+	temp_video_resolution = conditional_scale_resolution()
+	output_video_resolution = conditional_match_resolution()
 	temp_video_fps = conditional_restrict_video_fps()
 	output_fps = conditional_get_output_fps()
 
 	logger.info(translator.get('merging_video').format(resolution = pack_resolution(output_video_resolution), fps = output_fps), __name__)
-	if ffmpeg.merge_video(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_fps, output_fps, output_video_resolution, media_start, media_end):
+	if ffmpeg.merge_video(state_manager.get_item('target_path'), state_manager.get_item('output_path'), temp_video_fps, output_fps, temp_video_resolution, output_video_resolution, media_start, media_end):
 		logger.debug(translator.get('merging_video_succeeded'), __name__)
 	else:
 		if process_manager.is_stopping():
@@ -220,3 +222,18 @@ def conditional_scale_resolution() -> Resolution:
 	if state_manager.get_item('workflow_mode') == 'image-to-video':
 		return scale_resolution(detect_video_resolution(state_manager.get_item('target_path')), state_manager.get_item('output_video_scale'))
 	return scale_resolution(detect_image_resolution(state_manager.get_item('target_path')), state_manager.get_item('output_video_scale'))
+
+
+def conditional_match_resolution() -> Resolution:
+	temp_output_paths : List[str] = []
+
+	if state_manager.get_item('jobs_path'):
+		for job_id in job_manager.find_job_ids('queued'):
+			output_set = job_runner.collect_output_set(job_id)
+			temp_output_paths = output_set.get(state_manager.get_item('output_path'), temp_output_paths)
+
+	temp_output_path = get_first(temp_output_paths)
+
+	if is_video(temp_output_path):
+		return detect_video_resolution(temp_output_path)
+	return conditional_scale_resolution()

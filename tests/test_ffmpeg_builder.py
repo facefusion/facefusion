@@ -1,7 +1,7 @@
 from shutil import which
 
 from facefusion import ffmpeg_builder
-from facefusion.ffmpeg_builder import abort_empty_stream, capture_video, chain, concat, convert_color_space, enforce_pixel_format, keep_video_alpha, restrict_color_transfer, run, seek_to, select_base_layer, select_frame_range, set_audio_quality, set_audio_sample_size, set_faststart, set_input_fps, set_output_format, set_stream_mode, set_stream_quality, set_thread_count, set_video_encoder, set_video_fps, set_video_quality, set_video_tag, sync_audio_timestamp
+from facefusion.ffmpeg_builder import abort_empty_stream, capture_video, chain, concat, convert_color_space, enforce_pixel_format, fit_video_resolution, keep_video_alpha, restrict_color_transfer, run, seek_to, select_base_layer, select_frame_range, set_audio_quality, set_audio_sample_size, set_faststart, set_input_fps, set_output_format, set_stream_mode, set_stream_quality, set_thread_count, set_video_encoder, set_video_fps, set_video_quality, set_video_tag, sync_audio_timestamp
 
 
 def test_run() -> None:
@@ -184,6 +184,11 @@ def test_set_video_quality() -> None:
 def test_set_video_fps() -> None:
 	assert set_video_fps(30) == [ '-vf', 'fps=30' ]
 	assert set_video_fps(None) == []
+
+
+def test_fit_video_resolution() -> None:
+	assert fit_video_resolution((426, 226), (426, 226)) == []
+	assert fit_video_resolution((226, 426), (426, 226)) == [ '-vf', 'scale=426:226:force_original_aspect_ratio=decrease,pad=426:226:-1:-1,setsar=0' ]
 
 
 def test_capture_video() -> None:

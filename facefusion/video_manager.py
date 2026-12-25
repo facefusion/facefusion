@@ -123,7 +123,7 @@ def close_video_reader(video_reader : VideoReader) -> None:
 	video_reader.get('process').wait()
 
 
-def get_writer(video_path : str, temp_video_fps : Fps, temp_video_resolution : Resolution, output_video_resolution : Resolution, output_video_fps : Fps) -> VideoWriter:
+def get_writer(video_path : str, temp_video_fps : Fps, output_video_fps : Fps, temp_video_resolution : Resolution, output_video_resolution : Resolution) -> VideoWriter:
 	session_id = get_session_id()
 	video_pool = store_creator.get_content(VIDEO_POOL_STORE, session_id)
 
@@ -132,7 +132,7 @@ def get_writer(video_path : str, temp_video_fps : Fps, temp_video_resolution : R
 		{
 			'id': uuid.uuid4().hex,
 			'file_path': video_path,
-			'process': ffmpeg.create_video_writer(video_path, temp_video_fps, temp_video_resolution, output_video_resolution, output_video_fps),
+			'process': ffmpeg.create_video_writer(video_path, temp_video_fps, output_video_fps, temp_video_resolution, output_video_resolution),
 			'metadata':
 			{
 				'fps': output_video_fps,
