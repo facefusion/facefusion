@@ -387,7 +387,7 @@ def create_face_selector_program() -> ArgumentParser:
 				'--face-selector-age-start',
 				help = translator.get('help.face_selector_age_start'),
 				type = int,
-				default = config.get_int_value('face_selector', 'face_selector_age_start'),
+				default = config.get_int_value('face_selector', 'face_selector_age_start', '0'),
 				choices = facefusion.choices.face_selector_age_range,
 				metavar = create_int_metavar(facefusion.choices.face_selector_age_range)
 			)
@@ -405,7 +405,7 @@ def create_face_selector_program() -> ArgumentParser:
 				'--face-selector-age-end',
 				help = translator.get('help.face_selector_age_end'),
 				type = int,
-				default = config.get_int_value('face_selector', 'face_selector_age_end'),
+				default = config.get_int_value('face_selector', 'face_selector_age_end', '100'),
 				choices = facefusion.choices.face_selector_age_range,
 				metavar = create_int_metavar(facefusion.choices.face_selector_age_range)
 			)
