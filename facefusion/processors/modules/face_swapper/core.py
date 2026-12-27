@@ -579,7 +579,17 @@ def register_args(program : ArgumentParser) -> None:
 					help = translator.get('help.pixel_boost', __package__),
 					default = config.get_str_value('processors.face_swapper', 'face_swapper_pixel_boost', get_first(face_swapper_pixel_boost_choices)),
 					choices = face_swapper_pixel_boost_choices
-				),
+				)
+			],
+			choices_by =
+			{
+				'face_swapper_model': face_swapper_choices.face_swapper_set
+			},
+			scopes = [ 'api', 'cli' ],
+			groups = [ 'face_swapper' ]
+		)
+		facefusion.capability_store.register_capability_set(
+			[
 				group_processors.add_argument(
 					'--face-swapper-weight',
 					help = translator.get('help.weight', __package__),

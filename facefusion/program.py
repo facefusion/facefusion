@@ -262,6 +262,10 @@ def create_face_detector_program() -> ArgumentParser:
 				choices = face_detector_size_choices
 			)
 		],
+		choices_by =
+		{
+			'face_detector_model': facefusion.choices.face_detector_set
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_detector' ]
 	)

@@ -138,6 +138,7 @@ FrameHandler : TypeAlias = Callable[[Buffer, Timestamp], None]
 Args : TypeAlias = Dict[str, Any]
 
 Choice : TypeAlias = Union[int | str]
+ChoicesBy : TypeAlias = Dict[str, Dict[Any, List[Choice]]]
 Scope : TypeAlias = Literal['api', 'cli', 'sys']
 Group : TypeAlias = str
 
@@ -145,7 +146,8 @@ Capability = TypedDict('Capability',
 {
 	'default' : Any,
 	'groups' : List[Group],
-	'choices' : NotRequired[List[Choice]]
+	'choices' : NotRequired[List[Choice]],
+	'choices_by' : NotRequired[ChoicesBy]
 })
 CapabilitySet : TypeAlias = Dict[str, Capability]
 CapabilityStore = TypedDict('CapabilityStore',
@@ -270,7 +272,7 @@ TableContent : TypeAlias = Any
 
 FaceDetectorModel = Literal['many', 'retinaface', 'scrfd', 'yolo_face', 'yunet']
 FaceAlignerModel = Literal['many', '2dfan4', 'hrffa', 'peppa_wutz']
-FaceDetectorSet : TypeAlias = Dict[FaceDetectorModel, List[str]]
+FaceDetectorSet : TypeAlias = Dict[FaceDetectorModel, List[Choice]]
 FaceSelectorMode = Literal['many', 'one', 'reference']
 FaceSelectorOrder = Literal['left-right', 'right-left', 'top-bottom', 'bottom-top', 'small-large', 'large-small', 'best-worst', 'worst-best']
 FacePointer = TypedDict('FacePointer',

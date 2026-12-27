@@ -6,10 +6,15 @@ from starlette.testclient import TestClient
 
 from facefusion import capability_store, session_manager, state_manager
 from facefusion.apis.core import create_api
+from facefusion.program import create_program
 
 
 @pytest.fixture(scope = 'module', autouse = True)
 def before_all() -> None:
+	state_manager.init()
+	state_manager.init_item('api_upload_limit', 512)
+
+	create_program()
 	program = ArgumentParser()
 	capability_store.register_capability_set(
 		[
@@ -32,9 +37,6 @@ def before_all() -> None:
 		scopes = [ 'api' ],
 		groups = [ 'paths' ]
 	)
-
-	state_manager.init()
-	state_manager.init_item('api_upload_limit', 512)
 
 
 @pytest.fixture(scope = 'function', autouse = True)
@@ -60,5 +62,9 @@ def test_get_capabilities(test_client : TestClient) -> None:
 
 	assert capabilities_body.get('arguments').get('paths').get('source_paths').get('default') is None
 	assert capabilities_body.get('arguments').get('paths').get('output_format').get('choices') == [ 'mp4', 'mkv', 'webm' ]
+	assert capabilities_body.get('arguments').get('face_detector').get('face_detector_size').get('choices') is None
+	assert capabilities_body.get('arguments').get('face_detector').get('face_detector_size').get('choices_by').get('face_detector_model').get('scrfd') == [ '160x160', '320x320', '480x480', '512x512', '640x640' ]
+	assert capabilities_body.get('arguments').get('face_swapper').get('face_swapper_pixel_boost').get('choices') is None
+	assert capabilities_body.get('arguments').get('face_swapper').get('face_swapper_pixel_boost').get('choices_by').get('face_swapper_model').get('uniface_256') == [ '256x256', '512x512', '768x768', '1024x1024' ]
 
 	assert capabilities_response.status_code == 200
