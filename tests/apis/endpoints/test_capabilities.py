@@ -66,5 +66,7 @@ def test_get_capabilities(test_client : TestClient) -> None:
 	assert capabilities_body.get('arguments').get('face_detector').get('face_detector_size').get('choices_by').get('face_detector_model').get('scrfd') == [ '160x160', '320x320', '480x480', '512x512', '640x640' ]
 	assert capabilities_body.get('arguments').get('face_swapper').get('face_swapper_pixel_boost').get('choices') is None
 	assert capabilities_body.get('arguments').get('face_swapper').get('face_swapper_pixel_boost').get('choices_by').get('face_swapper_model').get('uniface_256') == [ '256x256', '512x512', '768x768', '1024x1024' ]
+	assert capabilities_body.get('arguments').get('face_masker').get('face_occluder_model').get('requirements_by') == { 'face_mask_types': [ 'occlusion' ] }
+	assert capabilities_body.get('arguments').get('face_masker').get('face_mask_blur').get('requirements_by') is None
 
 	assert capabilities_response.status_code == 200

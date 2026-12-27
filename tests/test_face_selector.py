@@ -155,8 +155,24 @@ def test_select_target_face_set() -> None:
 	target_vision_frame = read_static_image(get_test_example_file('target-240p.jpg'))
 	reference_vision_frame = numpy.hstack([ cv2.resize(source_vision_frame, (226, 226)), target_vision_frame ])
 
+	state_manager.set_item('face_selector_mode', 'one')
+	state_manager.set_item('face_selector_order', 'right-left')
+
+	target_face_set = select_target_face_set([], [ source_vision_frame ], [ reference_vision_frame ])
+
+	assert compare_faces(get_first(target_face_set.get(0)), get_first(get_static_faces([ target_vision_frame ])), 0.3) is True
+
+	state_manager.clear_item('face_selector_order')
+	state_manager.set_item('face_selector_gender', 'male')
+
+	assert select_target_face_set([], [ source_vision_frame ], [ reference_vision_frame ]) == {}
+
 	state_manager.set_item('face_selector_mode', 'many')
 	state_manager.set_item('face_selector_maps', [ 'invalid' ])
+
+	assert select_target_face_set([], [ source_vision_frame ], [ reference_vision_frame ]) == { 0: [] }
+
+	state_manager.clear_item('face_selector_gender')
 
 	target_face_set = select_target_face_set([], [ source_vision_frame ], [ source_vision_frame ])
 
@@ -256,6 +272,7 @@ def test_sort_and_filter_faces() -> None:
 	assert sort_and_filter_faces([ face_a ], []) == []
 	assert sort_and_filter_faces([], faces) == faces
 
+	state_manager.set_item('face_selector_mode', 'one')
 	state_manager.set_item('face_selector_order', 'left-right')
 
 	assert sort_and_filter_faces([], faces) == [ face_a, face_c, face_d, face_b ]
@@ -285,6 +302,10 @@ def test_sort_and_filter_faces() -> None:
 	state_manager.set_item('face_selector_age_end', 35)
 
 	assert sort_and_filter_faces([], faces) == [ face_b, face_a ]
+
+	state_manager.set_item('face_selector_mode', 'many')
+
+	assert sort_and_filter_faces([], faces) == [ face_a, face_b ]
 
 
 def test_sort_faces_by_order() -> None:

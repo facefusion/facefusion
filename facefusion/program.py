@@ -374,6 +374,10 @@ def create_face_selector_program() -> ArgumentParser:
 				choices = facefusion.choices.face_selector_orders
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'one' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -388,6 +392,10 @@ def create_face_selector_program() -> ArgumentParser:
 				metavar = create_int_metavar(facefusion.choices.face_selector_age_range)
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'many', 'one' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -402,6 +410,10 @@ def create_face_selector_program() -> ArgumentParser:
 				metavar = create_int_metavar(facefusion.choices.face_selector_age_range)
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'many', 'one' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -414,6 +426,10 @@ def create_face_selector_program() -> ArgumentParser:
 				choices = facefusion.choices.face_selector_genders
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'many', 'one' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -426,6 +442,10 @@ def create_face_selector_program() -> ArgumentParser:
 				choices = facefusion.choices.face_selector_races
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'many', 'one' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -440,6 +460,10 @@ def create_face_selector_program() -> ArgumentParser:
 				dest = 'face_selector_maps'
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'reference' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -454,6 +478,10 @@ def create_face_selector_program() -> ArgumentParser:
 				metavar = create_float_metavar(facefusion.choices.reference_match_distance_range)
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'reference' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_selector' ]
 	)
@@ -468,6 +496,10 @@ def create_face_selector_program() -> ArgumentParser:
 				metavar = create_float_metavar(facefusion.choices.reference_group_distance_range)
 			)
 		],
+		requirements_by =
+		{
+			'face_selector_mode': [ 'reference' ]
+		},
 		scopes = [ 'api' ],
 		groups = [ 'face_selector' ]
 	)
@@ -510,6 +542,10 @@ def create_face_masker_program() -> ArgumentParser:
 				choices = facefusion.choices.face_occluder_models
 			)
 		],
+		requirements_by =
+		{
+			'face_mask_types': [ 'occlusion' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_masker' ]
 	)
@@ -522,6 +558,10 @@ def create_face_masker_program() -> ArgumentParser:
 				choices = facefusion.choices.face_parser_models
 			)
 		],
+		requirements_by =
+		{
+			'face_mask_types': [ 'region' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_masker' ]
 	)
@@ -550,6 +590,10 @@ def create_face_masker_program() -> ArgumentParser:
 				metavar = 'FACE_MASK_AREAS'
 			)
 		],
+		requirements_by =
+		{
+			'face_mask_types': [ 'area' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_masker' ]
 	)
@@ -564,6 +608,10 @@ def create_face_masker_program() -> ArgumentParser:
 				metavar = 'FACE_MASK_REGIONS'
 			)
 		],
+		requirements_by =
+		{
+			'face_mask_types': [ 'region' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'face_masker' ]
 	)
@@ -611,6 +659,10 @@ def create_voice_extractor_program() -> ArgumentParser:
 				choices = facefusion.choices.voice_extractor_models
 			)
 		],
+		requirements_by =
+		{
+			'processors': [ 'lip_syncer' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'voice_extractor' ]
 	)
@@ -675,6 +727,10 @@ def create_frame_extraction_program() -> ArgumentParser:
 				choices = facefusion.choices.temp_pixel_formats
 			)
 		],
+		requirements_by =
+		{
+			'workflow_strategy': [ 'memory' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'frame_extraction' ]
 	)
@@ -759,6 +815,10 @@ def create_output_creation_program() -> ArgumentParser:
 				metavar = create_int_metavar(facefusion.choices.output_audio_quality_range)
 			)
 		],
+		requirements_by =
+		{
+			'output_audio_encoder': [ 'aac', 'libmp3lame', 'libopus', 'libvorbis' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'output_creation' ]
 	)
@@ -797,6 +857,10 @@ def create_output_creation_program() -> ArgumentParser:
 				choices = facefusion.choices.video_presets
 			)
 		],
+		requirements_by =
+		{
+			'output_video_encoder': [ 'libx264', 'libx264rgb', 'libx265', 'h264_nvenc', 'hevc_nvenc', 'h264_amf', 'hevc_amf', 'h264_qsv', 'hevc_qsv' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'output_creation' ]
 	)
@@ -811,6 +875,10 @@ def create_output_creation_program() -> ArgumentParser:
 				metavar = create_int_metavar(facefusion.choices.output_video_quality_range)
 			)
 		],
+		requirements_by =
+		{
+			'output_video_encoder': [ 'libx264', 'libx264rgb', 'libx265', 'libvpx-vp9', 'h264_nvenc', 'hevc_nvenc', 'h264_amf', 'hevc_amf', 'h264_qsv', 'hevc_qsv', 'h264_videotoolbox', 'hevc_videotoolbox' ]
+		},
 		scopes = [ 'api', 'cli' ],
 		groups = [ 'output_creation' ]
 	)

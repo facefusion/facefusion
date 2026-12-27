@@ -336,7 +336,13 @@ def register_args(program : ArgumentParser) -> None:
 					default = config.get_int_value('processors.face_enhancer', 'face_enhancer_blend', '80'),
 					choices = face_enhancer_choices.face_enhancer_blend_range,
 					metavar = create_int_metavar(face_enhancer_choices.face_enhancer_blend_range)
-				),
+				)
+			],
+			scopes = [ 'api', 'cli' ],
+			groups = [ 'face_enhancer' ]
+		)
+		facefusion.capability_store.register_capability_set(
+			[
 				group_processors.add_argument(
 					'--face-enhancer-weight',
 					help = translator.get('help.weight', __package__),
@@ -346,6 +352,10 @@ def register_args(program : ArgumentParser) -> None:
 					metavar = create_float_metavar(face_enhancer_choices.face_enhancer_weight_range)
 				)
 			],
+			requirements_by =
+			{
+				'face_enhancer_model': [ 'codeformer' ]
+			},
 			scopes = [ 'api', 'cli' ],
 			groups = [ 'face_enhancer' ]
 		)

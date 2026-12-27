@@ -23,6 +23,23 @@ def before_all() -> None:
 		],
 		scopes = [ 'api' ],
 		groups = [ 'execution' ])
+	capability_store.register_capability_set(
+		[
+			program.add_argument(
+				'--face-detector-size'
+			)
+		],
+		choices_by =
+		{
+			'face_detector_model':
+			{
+				'scrfd': [ '320x320' ],
+				'yolo_face': [ '640x640' ]
+			}
+		},
+		scopes = [ 'api' ],
+		groups = [ 'face_detector' ]
+	)
 
 
 def test_validate_argument_key() -> None:
@@ -34,3 +51,6 @@ def test_validate_argument_value() -> None:
 	assert validate_argument_value(cast(StateKey, 'execution_providers'), [ 'cpu' ]) is True
 	assert validate_argument_value(cast(StateKey, 'execution_providers'), [ 'invalid' ]) is False
 	assert validate_argument_value(cast(StateKey, 'execution_providers'), 'invalid') is False
+	assert validate_argument_value(cast(StateKey, 'face_detector_size'), '320x320') is True
+	assert validate_argument_value(cast(StateKey, 'face_detector_size'), '640x640') is True
+	assert validate_argument_value(cast(StateKey, 'face_detector_size'), 'invalid') is False

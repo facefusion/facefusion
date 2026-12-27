@@ -139,6 +139,7 @@ Args : TypeAlias = Dict[str, Any]
 
 Choice : TypeAlias = Union[int | str]
 ChoicesBy : TypeAlias = Dict[str, Dict[Any, List[Choice]]]
+RequirementsBy : TypeAlias = Dict[str, List[Choice]]
 Scope : TypeAlias = Literal['api', 'cli', 'sys']
 Group : TypeAlias = str
 
@@ -147,7 +148,8 @@ Capability = TypedDict('Capability',
 	'default' : Any,
 	'groups' : List[Group],
 	'choices' : NotRequired[List[Choice]],
-	'choices_by' : NotRequired[ChoicesBy]
+	'choices_by' : NotRequired[ChoicesBy],
+	'requirements_by' : NotRequired[RequirementsBy]
 })
 CapabilitySet : TypeAlias = Dict[str, Capability]
 CapabilityStore = TypedDict('CapabilityStore',

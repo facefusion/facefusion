@@ -151,6 +151,7 @@ def calculate_face_distance(face : Face, reference_face : Face) -> Distance:
 
 
 def sort_and_filter_faces(source_faces : List[Face], target_faces : List[Face]) -> List[Face]:
+	face_selector_mode = state_manager.get_item('face_selector_mode')
 	face_selector_order = state_manager.get_item('face_selector_order')
 	face_selector_gender = state_manager.get_item('face_selector_gender')
 	face_selector_race = state_manager.get_item('face_selector_race')
@@ -158,7 +159,7 @@ def sort_and_filter_faces(source_faces : List[Face], target_faces : List[Face]) 
 	face_selector_age_end = state_manager.get_item('face_selector_age_end')
 
 	if target_faces:
-		if face_selector_order:
+		if face_selector_mode == 'one' and face_selector_order:
 			target_faces = sort_faces_by_order(target_faces, face_selector_order)
 
 		if source_faces and face_selector_gender == 'auto' or face_selector_race == 'auto':

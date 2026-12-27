@@ -11,7 +11,15 @@ def validate_argument_key(key : StateKey) -> bool:
 
 def validate_argument_value(key : StateKey, value : StateValue) -> bool:
 	argument_type = (State.__annotations__ | ProcessorState.__annotations__).get(key)
-	choices = capability_store.get_api_capability_set().get(key).get('choices')
+	capability = capability_store.get_api_capability_set().get(key)
+	choices = capability.get('choices')
+
+	if capability.get('choices_by'):
+		choices = []
+
+		for choice_set in capability.get('choices_by').values():
+			for dependent_choices in choice_set.values():
+				choices.extend(dependent_choices)
 
 	if argument_type in [ int, float, str ]:
 		if choices:

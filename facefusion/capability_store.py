@@ -1,7 +1,7 @@
 from argparse import Action
 from typing import List
 
-from facefusion.types import Capability, CapabilityGroup, CapabilitySet, CapabilityStore, ChoicesBy, Group, Scope
+from facefusion.types import Capability, CapabilityGroup, CapabilitySet, CapabilityStore, ChoicesBy, Group, RequirementsBy, Scope
 
 CAPABILITY_STORE : CapabilityStore =\
 {
@@ -45,7 +45,7 @@ def get_sys_arguments() -> List[str]:
 	return list(get_sys_capability_set().keys())
 
 
-def register_capability_set(actions : List[Action], scopes : List[Scope], groups : List[Group], choices_by : ChoicesBy = {}) -> None:
+def register_capability_set(actions : List[Action], scopes : List[Scope], groups : List[Group], choices_by : ChoicesBy = {}, requirements_by : RequirementsBy = {}) -> None:
 	for action in actions:
 		value : Capability =\
 		{
@@ -53,11 +53,14 @@ def register_capability_set(actions : List[Action], scopes : List[Scope], groups
 			'groups': groups
 		}
 
+		if action.choices and not choices_by:
+			value['choices'] = list(action.choices)
+
 		if choices_by:
 			value['choices_by'] = choices_by
 
-		if action.choices and not choices_by:
-			value['choices'] = list(action.choices)
+		if requirements_by:
+			value['requirements_by'] = requirements_by
 
 		for scope in scopes:
 			if scope == 'api':

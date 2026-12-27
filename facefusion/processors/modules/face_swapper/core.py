@@ -596,7 +596,17 @@ def register_args(program : ArgumentParser) -> None:
 					type = float,
 					default = config.get_float_value('processors.face_swapper', 'face_swapper_weight', '0.5'),
 					choices = face_swapper_choices.face_swapper_weight_range
-				),
+				)
+			],
+			requirements_by =
+			{
+				'face_swapper_model': [ 'alphaface_256', 'ghost_1_256', 'ghost_2_256', 'ghost_3_256', 'hififace_unofficial_256', 'hyperswap_1a_256', 'hyperswap_1b_256', 'hyperswap_1c_256', 'inswapper_128', 'inswapper_128_fp16', 'simswap_256', 'simswap_unofficial_512' ]
+			},
+			scopes = [ 'api', 'cli' ],
+			groups = [ 'face_swapper' ]
+		)
+		facefusion.capability_store.register_capability_set(
+			[
 				group_processors.add_argument(
 					'--face-swapper-map',
 					help = translator.get('help.map', __package__),
