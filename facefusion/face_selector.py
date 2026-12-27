@@ -153,8 +153,8 @@ def calculate_face_distance(face : Face, reference_face : Face) -> Distance:
 def sort_and_filter_faces(source_faces : List[Face], target_faces : List[Face]) -> List[Face]:
 	face_selector_mode = state_manager.get_item('face_selector_mode')
 	face_selector_order = state_manager.get_item('face_selector_order')
-	face_selector_gender = state_manager.get_item('face_selector_gender')
-	face_selector_race = state_manager.get_item('face_selector_race')
+	face_selector_genders = state_manager.get_item('face_selector_genders')
+	face_selector_races = state_manager.get_item('face_selector_races')
 	face_selector_age_start = state_manager.get_item('face_selector_age_start')
 	face_selector_age_end = state_manager.get_item('face_selector_age_end')
 
@@ -162,20 +162,20 @@ def sort_and_filter_faces(source_faces : List[Face], target_faces : List[Face]) 
 		if face_selector_mode == 'one' and face_selector_order:
 			target_faces = sort_faces_by_order(target_faces, face_selector_order)
 
-		if source_faces and face_selector_gender == 'auto' or face_selector_race == 'auto':
+		if source_faces and 'auto' in face_selector_genders or 'auto' in face_selector_races:
 			source_face = get_first(sort_faces_by_order(source_faces, 'large-small'))
 
 			if source_face:
-				if face_selector_gender == 'auto':
-					face_selector_gender = source_face.gender
-				if face_selector_race == 'auto':
-					face_selector_race = source_face.race
+				if 'auto' in face_selector_genders:
+					face_selector_genders = face_selector_genders + [ source_face.gender ]
+				if 'auto' in face_selector_races:
+					face_selector_races = face_selector_races + [ source_face.race ]
 
-		if face_selector_gender in facefusion.choices.genders:
-			target_faces = filter_faces_by_gender(target_faces, face_selector_gender)
+		if set(face_selector_genders) & set(facefusion.choices.genders):
+			target_faces = filter_faces_by_gender(target_faces, face_selector_genders)
 
-		if face_selector_race in facefusion.choices.races:
-			target_faces = filter_faces_by_race(target_faces, face_selector_race)
+		if set(face_selector_races) & set(facefusion.choices.races):
+			target_faces = filter_faces_by_race(target_faces, face_selector_races)
 
 		if face_selector_age_start or face_selector_age_end:
 			target_faces = filter_faces_by_age(target_faces, face_selector_age_start, face_selector_age_end)
@@ -219,11 +219,11 @@ def get_face_detector_score(face : Face) -> Score:
 	return face.score_set.get('detector')
 
 
-def filter_faces_by_gender(faces : List[Face], gender : Gender) -> List[Face]:
+def filter_faces_by_gender(faces : List[Face], genders : List[Gender]) -> List[Face]:
 	filter_faces = []
 
 	for face in faces:
-		if face.gender == gender:
+		if face.gender in genders:
 			filter_faces.append(face)
 
 	return filter_faces
@@ -240,11 +240,11 @@ def filter_faces_by_age(faces : List[Face], face_selector_age_start : int, face_
 	return filter_faces
 
 
-def filter_faces_by_race(faces : List[Face], race : Race) -> List[Face]:
+def filter_faces_by_race(faces : List[Face], races : List[Race]) -> List[Face]:
 	filter_faces = []
 
 	for face in faces:
-		if face.race == race:
+		if face.race in races:
 			filter_faces.append(face)
 
 	return filter_faces

@@ -420,10 +420,12 @@ def create_face_selector_program() -> ArgumentParser:
 	capability_store.register_capability_set(
 		[
 			group_face_selector.add_argument(
-				'--face-selector-gender',
-				help = translator.get('help.face_selector_gender'),
-				default = config.get_str_value('face_selector', 'face_selector_gender'),
-				choices = facefusion.choices.face_selector_genders
+				'--face-selector-genders',
+				help = translator.get('help.face_selector_genders').format(choices = ', '.join(facefusion.choices.face_selector_genders)),
+				default = config.get_str_list('face_selector', 'face_selector_genders', ' '.join(facefusion.choices.genders)),
+				choices = facefusion.choices.face_selector_genders,
+				nargs = '+',
+				metavar = 'FACE_SELECTOR_GENDERS'
 			)
 		],
 		requirements_by =
@@ -436,10 +438,12 @@ def create_face_selector_program() -> ArgumentParser:
 	capability_store.register_capability_set(
 		[
 			group_face_selector.add_argument(
-				'--face-selector-race',
-				help = translator.get('help.face_selector_race'),
-				default = config.get_str_value('face_selector', 'face_selector_race'),
-				choices = facefusion.choices.face_selector_races
+				'--face-selector-races',
+				help = translator.get('help.face_selector_races').format(choices = ', '.join(facefusion.choices.face_selector_races)),
+				default = config.get_str_list('face_selector', 'face_selector_races', ' '.join(facefusion.choices.races)),
+				choices = facefusion.choices.face_selector_races,
+				nargs = '+',
+				metavar = 'FACE_SELECTOR_RACES'
 			)
 		],
 		requirements_by =

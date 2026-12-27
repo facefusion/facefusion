@@ -49,6 +49,8 @@ def before_all() -> None:
 	state_manager.init_item('face_detector_score', 0.5)
 	state_manager.init_item('face_aligner_model', 'many')
 	state_manager.init_item('face_aligner_score', 0.5)
+	state_manager.init_item('face_selector_genders', [ 'female', 'male' ])
+	state_manager.init_item('face_selector_races', [ 'white', 'black', 'latino', 'asian', 'indian', 'arabic' ])
 	state_manager.init_item('face_tracker_score', 0)
 	state_manager.init_item('reference_match_distance', 0.3)
 
@@ -163,7 +165,7 @@ def test_select_target_face_set() -> None:
 	assert compare_faces(get_first(target_face_set.get(0)), get_first(get_static_faces([ target_vision_frame ])), 0.3) is True
 
 	state_manager.clear_item('face_selector_order')
-	state_manager.set_item('face_selector_gender', 'male')
+	state_manager.set_item('face_selector_genders', [ 'male' ])
 
 	assert select_target_face_set([], [ source_vision_frame ], [ reference_vision_frame ]) == {}
 
@@ -172,7 +174,7 @@ def test_select_target_face_set() -> None:
 
 	assert select_target_face_set([], [ source_vision_frame ], [ reference_vision_frame ]) == { 0: [] }
 
-	state_manager.clear_item('face_selector_gender')
+	state_manager.set_item('face_selector_genders', [ 'female', 'male' ])
 
 	target_face_set = select_target_face_set([], [ source_vision_frame ], [ source_vision_frame ])
 
@@ -277,26 +279,30 @@ def test_sort_and_filter_faces() -> None:
 
 	assert sort_and_filter_faces([], faces) == [ face_a, face_c, face_d, face_b ]
 
-	state_manager.set_item('face_selector_gender', 'female')
+	state_manager.set_item('face_selector_genders', [ 'female' ])
 
 	assert sort_and_filter_faces([], faces) == [ face_a, face_c ]
 
-	state_manager.set_item('face_selector_gender', 'auto')
+	state_manager.set_item('face_selector_genders', [ 'auto' ])
 
 	assert sort_and_filter_faces([ face_c, face_b ], faces) == [ face_d, face_b ]
 	assert sort_and_filter_faces([], faces) == [ face_a, face_c, face_d, face_b ]
 
-	state_manager.clear_item('face_selector_gender')
-	state_manager.set_item('face_selector_race', 'white')
+	state_manager.set_item('face_selector_genders', [ 'female', 'male' ])
+	state_manager.set_item('face_selector_races', [ 'white', 'asian' ])
 
-	assert sort_and_filter_faces([], faces) == [ face_a, face_d ]
+	assert sort_and_filter_faces([], faces) == [ face_a, face_c, face_d ]
 
-	state_manager.set_item('face_selector_race', 'auto')
+	state_manager.set_item('face_selector_races', [ 'auto' ])
 
 	assert sort_and_filter_faces([ face_c, face_b ], faces) == [ face_b ]
 	assert sort_and_filter_faces([], faces) == [ face_a, face_c, face_d, face_b ]
 
-	state_manager.clear_item('face_selector_race')
+	state_manager.set_item('face_selector_races', [ 'auto', 'asian' ])
+
+	assert sort_and_filter_faces([ face_c, face_b ], faces) == [ face_c, face_b ]
+
+	state_manager.set_item('face_selector_races', [ 'white', 'black', 'latino', 'asian', 'indian', 'arabic' ])
 	state_manager.set_item('face_selector_order', 'large-small')
 	state_manager.set_item('face_selector_age_start', 25)
 	state_manager.set_item('face_selector_age_end', 35)
@@ -325,9 +331,10 @@ def test_sort_faces_by_order() -> None:
 def test_filter_faces_by_gender() -> None:
 	faces = face_a, face_b, face_c, face_d = create_faces()
 
-	assert filter_faces_by_gender(faces, 'female') == [ face_a, face_c ]
-	assert filter_faces_by_gender(faces, 'male') == [ face_b, face_d ]
-	assert filter_faces_by_gender([ face_a, face_c ], 'male') == []
+	assert filter_faces_by_gender(faces, [ 'female' ]) == [ face_a, face_c ]
+	assert filter_faces_by_gender(faces, [ 'male' ]) == [ face_b, face_d ]
+	assert filter_faces_by_gender(faces, [ 'female', 'male' ]) == faces
+	assert filter_faces_by_gender([ face_a, face_c ], [ 'male' ]) == []
 
 
 def test_filter_faces_by_age() -> None:
@@ -344,6 +351,7 @@ def test_filter_faces_by_age() -> None:
 def test_filter_faces_by_race() -> None:
 	faces = face_a, face_b, face_c, face_d = create_faces()
 
-	assert filter_faces_by_race(faces, 'white') == [ face_a, face_d ]
-	assert filter_faces_by_race(faces, 'asian') == [ face_c ]
-	assert filter_faces_by_race(faces, 'indian') == []
+	assert filter_faces_by_race(faces, [ 'white' ]) == [ face_a, face_d ]
+	assert filter_faces_by_race(faces, [ 'asian' ]) == [ face_c ]
+	assert filter_faces_by_race(faces, [ 'white', 'asian' ]) == [ face_a, face_c, face_d ]
+	assert filter_faces_by_race(faces, [ 'indian' ]) == []
