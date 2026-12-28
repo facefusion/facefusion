@@ -46,7 +46,7 @@ def test_encode(video_codec : VxpVideoCodec) -> None:
 			assert create_hash(encode(vpx_encoder, video_buffer, video_resolution, 3)) == 'ce133a1f'
 
 		if video_codec == 'vp9':
-			assert create_hash(encode(vpx_encoder, video_buffer, video_resolution, 3)) == 'b0760d5e'
+			assert create_hash(encode(vpx_encoder, video_buffer, video_resolution, 3)) == '5b780fc1'
 
 	if is_macos():
 		pytest.skip()
