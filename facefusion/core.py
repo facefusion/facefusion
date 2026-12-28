@@ -100,7 +100,7 @@ def pre_check() -> bool:
 def common_pre_check() -> bool:
 	content_analyser_content = inspect.getsource(content_analyser).encode()
 
-	return hash_helper.create_hash(content_analyser_content) == '9a8d54a5'
+	return hash_helper.create_hash(content_analyser_content) == '06f8485b'
 
 
 def processors_pre_check() -> bool:
