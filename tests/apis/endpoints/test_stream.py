@@ -122,12 +122,13 @@ def test_stream_image(test_client : TestClient) -> None:
 		assert stages[1].get('type') == 'upload'
 		assert stages[1].get('progress').get('current') == 1
 
-		test_client.delete('/session', headers =
+		delete_session_response = test_client.delete('/session', headers =
 		{
 			'Authorization': 'Bearer ' + access_token
 		})
 
-		assert websocket.receive() == { 'type': 'websocket.close', 'code': 1000, 'reason': '' }
+		assert delete_session_response.json().get('message') == 'session not destroyed'
+		assert delete_session_response.status_code == 409
 
 
 @pytest.mark.parametrize('video_codec', [ 'av1', 'vp8' ])
