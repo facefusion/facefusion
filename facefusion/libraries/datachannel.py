@@ -63,8 +63,8 @@ def create_static_library_set() -> Optional[LibrarySet]:
 				},
 				'datachannel':
 				{
-					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'macos/libdatachannel_next.hash'),
-					'path': resolve_relative_path('../.libraries/libdatachannel_next.hash')
+					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'macos/libdatachannel.hash'),
+					'path': resolve_relative_path('../.libraries/libdatachannel.hash')
 				},
 				'ssl':
 				{
@@ -81,8 +81,8 @@ def create_static_library_set() -> Optional[LibrarySet]:
 				},
 				'datachannel':
 				{
-					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'macos/libdatachannel_next.dylib'),
-					'path': resolve_relative_path('../.libraries/libdatachannel_next.dylib')
+					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'macos/libdatachannel.dylib'),
+					'path': resolve_relative_path('../.libraries/libdatachannel.dylib')
 				},
 				'ssl':
 				{
@@ -103,8 +103,8 @@ def create_static_library_set() -> Optional[LibrarySet]:
 				},
 				'datachannel':
 				{
-					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'windows/datachannel_next.hash'),
-					'path': resolve_relative_path('../.libraries/datachannel_next.hash')
+					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'windows/datachannel.hash'),
+					'path': resolve_relative_path('../.libraries/datachannel.hash')
 				},
 				'ssl':
 				{
@@ -121,8 +121,8 @@ def create_static_library_set() -> Optional[LibrarySet]:
 				},
 				'datachannel':
 				{
-					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'windows/datachannel_next.dll'),
-					'path': resolve_relative_path('../.libraries/datachannel_next.dll')
+					'url': resolve_download_url_by_provider('huggingface', 'libraries-4.0.0', 'windows/datachannel.dll'),
+					'path': resolve_relative_path('../.libraries/datachannel.dll')
 				},
 				'ssl':
 				{
