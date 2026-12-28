@@ -1,0 +1,54 @@
+name: build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Set up FFmpeg
+      # facefusion.exe 启动前的 pre_check 需要 curl / ffmpeg / ffprobe
+      # Windows runner 自带 curl，这里补装 ffmpeg
+      run: choco install ffmpeg --yes --no-progress
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+        cache-dependency-path: requirements.txt
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+
+    - name: Build executable
+      # --collect-all facefusion：项目用 importlib 动态加载 processors/uis/locales 等
+      #   子模块，PyInstaller 静态分析追踪不到，必须整包收集
+      # --collect-all gradio：收集 gradio 前端静态资源
+      run: |
+        python -m PyInstaller --noconfirm --clean --name facefusion --onefile --icon facefusion.ico --collect-all facefusion --collect-all gradio facefusion.py
+
+    - name: Copy default config
+      run: Copy-Item facefusion.ini dist\facefusion.ini
+
+    - name: Smoke test
+      run: dist\facefusion.exe --version
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: facefusion-windows-x64
+        path: |
+          dist/facefusion.exe
+          dist/facefusion.ini
+        if-no-files-found: error
