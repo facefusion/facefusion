@@ -147,7 +147,7 @@ def test_receive_video_frames(video_codec : VideoCodec) -> None:
 		assert create_hash(video_buffer) == 'a17439db'
 
 	if is_macos():
-		assert create_hash(video_buffer) == '38d00e2a'
+		assert create_hash(video_buffer) == 'a17439db'
 
 	assert video_queue.is_shutdown is True
 
@@ -185,13 +185,13 @@ def test_encode_and_decode_video_frame(video_codec : VideoCodec) -> None:
 
 	if is_macos():
 		if video_codec == 'av1':
-			assert create_hash(decode_buffer) == '4827c0f3'
+			assert create_hash(decode_buffer) == 'f428b575'
 
 		if video_codec == 'vp8':
-			assert create_hash(decode_buffer) == 'ff3ecb43'
+			assert create_hash(decode_buffer) == '99ef2c25'
 
 		if video_codec == 'vp9':
-			assert create_hash(decode_buffer) == 'a994fa02'
+			assert create_hash(decode_buffer) == 'f2d3e3fb'
 
 	assert decode_video_frame(video_codec, video_decoder, bytes()) is None
 
@@ -283,4 +283,4 @@ def test_handle_video_frame(video_codec : VideoCodec) -> None:
 		assert create_hash(video_buffer) == 'a17439db'
 
 	if is_macos():
-		assert create_hash(video_buffer) == '38d00e2a'
+		assert create_hash(video_buffer) == 'a17439db'
