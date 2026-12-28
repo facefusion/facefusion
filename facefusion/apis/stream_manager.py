@@ -65,11 +65,11 @@ async def receive_vision_frames(websocket : WebSocket) -> AsyncIterator[VisionFr
 def negotiate_video(sdp_offer : SdpOffer) -> Optional[SdpAnswer]:
 	video_codec : VideoCodec = 'vp8'
 
-	if rtc.get_payload_type(sdp_offer, 'vp9'):
-		video_codec = 'vp9'
-
 	if rtc.get_payload_type(sdp_offer, 'av1'):
 		video_codec = 'av1'
+
+	if rtc.get_payload_type(sdp_offer, 'vp9'):
+		video_codec = 'vp9'
 
 	video_payload_type = rtc.get_payload_type(sdp_offer, video_codec)
 
