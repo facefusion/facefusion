@@ -257,7 +257,7 @@ def prepare_detect_frame(temp_vision_frame : VisionFrame, model_name : str) -> V
 	model_standard_deviation = model_set.get('standard_deviation')
 
 	detect_vision_frame = fit_contain_frame(temp_vision_frame, model_size)
-	detect_vision_frame = detect_vision_frame[:, :, ::-1] / 255.0
+	detect_vision_frame = detect_vision_frame[:, :, ::-1].astype(numpy.float32) / 255.0
 	detect_vision_frame -= model_mean
 	detect_vision_frame /= model_standard_deviation
 	detect_vision_frame = numpy.expand_dims(detect_vision_frame.transpose(2, 0, 1), axis = 0).astype(numpy.float32)

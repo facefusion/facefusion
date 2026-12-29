@@ -658,8 +658,9 @@ def prepare_temp_frame(temp_vision_frame : VisionFrame) -> VisionFrame:
 		coarse_vision_mask = cv2.resize(1.0 - numpy.clip(coarse_bias * 2.0, 0, 1), model_size)[:, :, numpy.newaxis]
 
 	temp_vision_frame = cv2.resize(temp_vision_frame, model_size)
-	temp_vision_frame = temp_vision_frame[:, :, ::-1] / 255.0
-	temp_vision_frame = (temp_vision_frame - model_mean) / model_standard_deviation
+	temp_vision_frame = temp_vision_frame[:, :, ::-1].astype(numpy.float32) / 255.0
+	temp_vision_frame -= model_mean
+	temp_vision_frame /= model_standard_deviation
 
 	if model_type == 'corridor_key':
 		temp_vision_frame = numpy.concatenate([ temp_vision_frame, coarse_vision_mask ], axis = 2)

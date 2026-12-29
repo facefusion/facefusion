@@ -459,7 +459,7 @@ def has_weight_input() -> bool:
 
 
 def prepare_crop_frame(crop_vision_frame : VisionFrame) -> VisionFrame:
-	crop_vision_frame = crop_vision_frame[:, :, ::-1] / 255.0
+	crop_vision_frame = crop_vision_frame[:, :, ::-1].astype(numpy.float32) / 255.0
 	crop_vision_frame = (crop_vision_frame - 0.5) / 0.5
 	crop_vision_frame = numpy.expand_dims(crop_vision_frame.transpose(2, 0, 1), axis = 0).astype(numpy.float32)
 	return crop_vision_frame
