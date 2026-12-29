@@ -21,14 +21,12 @@ def thread_lock(module_name : str) -> threading.Lock:
 
 
 def thread_semaphore(module_name : str) -> threading.Semaphore:
-	if is_windows() and has_execution_provider('directml') or is_linux() and has_execution_provider('migraphx'):
-		return THREAD_SET.get('semaphore').setdefault(__name__, threading.Semaphore())
 	return THREAD_SET.get('semaphore').setdefault(module_name, threading.Semaphore())
 
 
-def conditional_thread_semaphore() -> Union[threading.Semaphore, ContextManager[None]]:
+def conditional_thread_semaphore(module_name : str) -> Union[threading.Semaphore, ContextManager[None]]:
 	if is_windows() and has_execution_provider('directml') or is_linux() and has_execution_provider('migraphx'):
-		return thread_semaphore(__name__)
+		return thread_semaphore(module_name)
 	return NULL_CONTEXT
 
 

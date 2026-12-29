@@ -237,7 +237,7 @@ def sync_lip(target_face : Face, source_voice_frame : AudioFrame, temp_vision_fr
 def forward_edtalk(temp_audio_frame : AudioFrame, crop_vision_frame : VisionFrame, lip_syncer_weight : LipSyncerWeight) -> VisionFrame:
 	lip_syncer = get_inference_pool().get('lip_syncer')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		crop_vision_frame = lip_syncer.run(None,
 		{
 			'source': temp_audio_frame,
@@ -251,7 +251,7 @@ def forward_edtalk(temp_audio_frame : AudioFrame, crop_vision_frame : VisionFram
 def forward_wav2lip(temp_audio_frame : AudioFrame, area_vision_frame : VisionFrame) -> VisionFrame:
 	lip_syncer = get_inference_pool().get('lip_syncer')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		area_vision_frame = lip_syncer.run(None,
 		{
 			'source': temp_audio_frame,

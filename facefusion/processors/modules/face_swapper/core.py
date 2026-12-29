@@ -739,7 +739,7 @@ def forward_swap_face(source_face : Face, target_face : Face, source_vision_fram
 		if face_swapper_input.name == 'target':
 			face_swapper_inputs[face_swapper_input.name] = crop_vision_frame
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		crop_vision_frame = face_swapper.run(None, face_swapper_inputs)[0][0]
 
 	return crop_vision_frame
@@ -748,7 +748,7 @@ def forward_swap_face(source_face : Face, target_face : Face, source_vision_fram
 def forward_convert_embedding(face_embedding : Embedding) -> Embedding:
 	embedding_converter = get_inference_pool().get('embedding_converter')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		face_embedding = embedding_converter.run(None,
 		{
 			'input': face_embedding

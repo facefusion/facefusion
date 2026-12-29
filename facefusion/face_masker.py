@@ -257,7 +257,7 @@ def create_region_mask(crop_vision_frame : VisionFrame, face_mask_regions : List
 def forward_occlude_face(prepare_vision_frame : VisionFrame, model_name : str) -> Mask:
 	face_occluder = get_inference_pool().get(model_name)
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		occlusion_mask : Mask = face_occluder.run(None,
 		{
 			'input': prepare_vision_frame
@@ -270,7 +270,7 @@ def forward_parse_face(prepare_vision_frame : VisionFrame) -> Mask:
 	model_name = state_manager.get_item('face_parser_model')
 	face_parser = get_inference_pool().get(model_name)
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		region_mask : Mask = face_parser.run(None,
 		{
 			'input': prepare_vision_frame

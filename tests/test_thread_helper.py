@@ -1,9 +1,11 @@
 from typing import Iterator
+from unittest.mock import patch
 
 import pytest
 
+from facefusion.common_helper import is_linux, is_windows
 from facefusion.session_context import get_session_id, resolve_local_id, set_session_id
-from facefusion.thread_helper import create_executor, thread_lock, thread_semaphore
+from facefusion.thread_helper import NULL_CONTEXT, conditional_thread_semaphore, create_executor, thread_lock, thread_semaphore
 
 
 @pytest.fixture(scope = 'function', autouse = True)
@@ -25,6 +27,15 @@ def test_thread_lock() -> None:
 def test_thread_semaphore() -> None:
 	assert thread_semaphore('facefusion.face_detector') is thread_semaphore('facefusion.face_detector')
 	assert not thread_semaphore('facefusion.face_detector') == thread_semaphore('facefusion.face_recognizer')
+
+
+def test_conditional_thread_semaphore() -> None:
+	with patch('facefusion.execution.get_available_execution_providers', return_value = [ 'cuda' ]):
+		assert conditional_thread_semaphore('facefusion.face_recognizer') is NULL_CONTEXT
+
+	if is_linux() or is_windows():
+		with patch('facefusion.execution.get_available_execution_providers', return_value = [ 'directml', 'migraphx' ]):
+			assert conditional_thread_semaphore('facefusion.face_recognizer') is thread_semaphore('facefusion.face_recognizer')
 
 
 def test_create_executor() -> None:

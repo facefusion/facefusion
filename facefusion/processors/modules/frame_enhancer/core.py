@@ -668,7 +668,7 @@ def enhance_frame(temp_vision_frame : VisionFrame) -> VisionFrame:
 def forward(tile_vision_frame : VisionFrame) -> VisionFrame:
 	frame_enhancer = get_inference_pool().get('frame_enhancer')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		tile_vision_frame = frame_enhancer.run(None,
 		{
 			'input': tile_vision_frame

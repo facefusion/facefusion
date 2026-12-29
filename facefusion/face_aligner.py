@@ -263,7 +263,7 @@ def estimate_face_landmark_68_5(face_landmark_5 : FaceLandmark5) -> FaceLandmark
 def forward_with_2dfan4(crop_vision_frame : VisionFrame) -> Tuple[Prediction, Prediction]:
 	face_aligner = get_inference_pool().get('2dfan4')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		prediction = face_aligner.run(None,
 		{
 			'input': [ crop_vision_frame ]
@@ -275,7 +275,7 @@ def forward_with_2dfan4(crop_vision_frame : VisionFrame) -> Tuple[Prediction, Pr
 def forward_with_hrffa(crop_vision_frame : VisionFrame) -> Prediction:
 	face_aligner = get_inference_pool().get('hrffa')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		prediction = face_aligner.run(None,
 		{
 			'input': crop_vision_frame
@@ -287,7 +287,7 @@ def forward_with_hrffa(crop_vision_frame : VisionFrame) -> Prediction:
 def forward_with_peppa_wutz(crop_vision_frame : VisionFrame) -> Prediction:
 	face_aligner = get_inference_pool().get('peppa_wutz')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		prediction = face_aligner.run(None,
 		{
 			'input': crop_vision_frame
@@ -299,7 +299,7 @@ def forward_with_peppa_wutz(crop_vision_frame : VisionFrame) -> Prediction:
 def forward_fan_68_5(face_landmark_5 : FaceLandmark5) -> FaceLandmark68:
 	face_aligner = get_inference_pool().get('fan_68_5')
 
-	with conditional_thread_semaphore():
+	with conditional_thread_semaphore(__name__):
 		face_landmark_68_5 = face_aligner.run(None,
 		{
 			'input': [ face_landmark_5 ]
