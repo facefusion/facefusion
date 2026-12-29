@@ -15,7 +15,7 @@ from facefusion.types import Buffer, Command, DownloadProvider, DownloadSet
 
 def open_curl(commands : List[Command]) -> subprocess.Popen[Buffer]:
 	commands = curl_builder.run(commands)
-	return subprocess.Popen(commands, stdin = subprocess.PIPE, stdout = subprocess.PIPE)
+	return subprocess.Popen(commands, stdin = subprocess.PIPE, stdout = subprocess.PIPE, stderr = subprocess.DEVNULL)
 
 
 def conditional_download(download_directory_path : str, urls : List[str]) -> None:
