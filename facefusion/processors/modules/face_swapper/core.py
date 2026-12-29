@@ -855,6 +855,7 @@ def normalize_crop_frame(crop_vision_frame : VisionFrame) -> VisionFrame:
 
 	crop_vision_frame = crop_vision_frame.clip(0, 1)
 	crop_vision_frame = crop_vision_frame[:, :, ::-1] * 255
+	crop_vision_frame = crop_vision_frame.round().astype(numpy.uint8)
 	return crop_vision_frame
 
 

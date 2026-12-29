@@ -285,6 +285,7 @@ def normalize_vision_frame(vision_frame : VisionFrame) -> VisionFrame:
 	vision_frame = vision_frame * model_standard_deviation + model_mean
 	vision_frame = vision_frame.clip(0, 1)
 	vision_frame = vision_frame[:, :, ::-1] * 255
+	vision_frame = vision_frame.round().astype(numpy.uint8)
 	return vision_frame
 
 
