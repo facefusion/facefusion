@@ -179,7 +179,7 @@ def extract_voice(temp_audio_chunk : AudioChunk) -> VoiceChunk:
 def forward(temp_audio_chunk : AudioChunk) -> AudioChunk:
 	voice_extractor = get_inference_pool().get(state_manager.get_item('voice_extractor_model'))
 
-	with thread_semaphore():
+	with thread_semaphore(__name__):
 		temp_audio_chunk = voice_extractor.run(None,
 		{
 			'input': temp_audio_chunk

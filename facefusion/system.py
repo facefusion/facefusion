@@ -25,27 +25,27 @@ def get_metrics_set() -> Metrics:
 
 def detect_graphic_devices(execution_providers : List[ExecutionProvider]) -> List[GraphicDevice]:
 	if 'cuda' in execution_providers or 'tensorrt' in execution_providers:
-		with thread_helper.thread_lock():
+		with thread_helper.thread_lock(__name__):
 			graphic_devices = detect_nvidia_ml()
 
 		if graphic_devices:
 			return graphic_devices
 
 	if is_linux() and 'migraphx' in execution_providers:
-		with thread_helper.thread_lock():
+		with thread_helper.thread_lock(__name__):
 			graphic_devices = detect_amd_smi()
 
 		if graphic_devices:
 			return graphic_devices
 
 	if is_windows() and 'directml' in execution_providers:
-		with thread_helper.thread_lock():
+		with thread_helper.thread_lock(__name__):
 			graphic_devices = detect_amd_adlx()
 
 		if graphic_devices:
 			return graphic_devices
 
-		with thread_helper.thread_lock():
+		with thread_helper.thread_lock(__name__):
 			graphic_devices = detect_nvidia_ml()
 
 		if graphic_devices:

@@ -622,7 +622,7 @@ def forward(temp_vision_frame : VisionFrame) -> VisionFrame:
 	background_remover = get_inference_pool().get('background_remover')
 	model_type = get_model_options().get('type')
 
-	with thread_semaphore():
+	with thread_semaphore(__name__):
 		remove_vision_frame = background_remover.run(None,
 		{
 			'input': temp_vision_frame
@@ -637,7 +637,7 @@ def forward(temp_vision_frame : VisionFrame) -> VisionFrame:
 def forward_corridor_key(temp_vision_frame : VisionFrame) -> Tuple[Mask, VisionFrame]:
 	background_remover = get_inference_pool().get('background_remover')
 
-	with thread_semaphore():
+	with thread_semaphore(__name__):
 		remove_vision_mask, remove_vision_frame = background_remover.run(None,
 		{
 			'input': temp_vision_frame

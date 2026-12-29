@@ -263,7 +263,7 @@ def forward(crop_vision_frame : VisionFrame, extend_vision_frame : VisionFrame, 
 		if age_modifier_input.name == 'direction':
 			age_modifier_inputs[age_modifier_input.name] = age_modifier_direction
 
-	with thread_semaphore():
+	with thread_semaphore(__name__):
 		crop_vision_frame = age_modifier.run(None, age_modifier_inputs)[0][0]
 
 	return crop_vision_frame

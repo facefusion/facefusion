@@ -274,7 +274,7 @@ def colorize_frame(temp_vision_frame : VisionFrame) -> VisionFrame:
 def forward(color_vision_frame : VisionFrame) -> VisionFrame:
 	frame_colorizer = get_inference_pool().get('frame_colorizer')
 
-	with thread_semaphore():
+	with thread_semaphore(__name__):
 		color_vision_frame = frame_colorizer.run(None,
 		{
 			'input': color_vision_frame

@@ -10,7 +10,7 @@ from facefusion import ffprobe, video_manager
 from facefusion.common_helper import is_windows
 from facefusion.filesystem import get_file_extension, is_image, is_video
 from facefusion.normalizer import normalize_range
-from facefusion.thread_helper import thread_lock, thread_semaphore
+from facefusion.thread_helper import thread_lock
 from facefusion.types import Buffer, ColorMode, Duration, Fps, FrameIndex, Mask, Orientation, Resolution, Scale, VisionFrame
 
 
@@ -84,7 +84,7 @@ def read_static_video_frame(video_path : str, frame_index : FrameIndex = 0) -> O
 
 def read_video_frame(video_path : str, frame_index : FrameIndex = 0) -> Optional[VisionFrame]:
 	if is_video(video_path):
-		with thread_semaphore():
+		with thread_lock(__name__):
 			video_reader = video_manager.get_reader(video_path, 'read_video_frame')
 			video_manager.conditional_seek_video_reader(video_reader, frame_index)
 			return video_manager.read_video_frame(video_reader)
@@ -98,7 +98,7 @@ def select_video_frames(video_path : str, frame_index : FrameIndex = 0, frame_of
 	frame_end = frame_index + frame_offset
 
 	if is_video(video_path):
-		with thread_lock():
+		with thread_lock(__name__):
 			video_reader = video_manager.get_reader(video_path, 'select_video_frames')
 			frame_set = video_manager.read_video_frames(video_reader, max(frame_start, 0), frame_end)
 

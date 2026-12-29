@@ -42,7 +42,7 @@ def get_inference_pool(module_name : str, model_names : List[str], model_source_
 			if inference_pool:
 				inference_pool_set[inference_context] = inference_pool
 
-		with thread_lock():
+		with thread_lock(__name__):
 			if not inference_pool_set.get(inference_context):
 				inference_providers = resolve_inference_providers(module_name, execution_device_id)
 				inference_pool_set[inference_context] = create_inference_pool(model_source_set, inference_providers)

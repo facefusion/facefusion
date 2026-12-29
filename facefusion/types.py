@@ -3,7 +3,7 @@ import ctypes
 import subprocess
 from collections import namedtuple
 from datetime import datetime
-from threading import Lock
+from threading import Lock, Semaphore
 from typing import Any, Callable, Dict, List, Literal, NotRequired, Optional, Tuple, TypeAlias, TypedDict, Union
 
 import cv2
@@ -72,6 +72,14 @@ LocalePoolSet : TypeAlias = Dict[str, Locales]
 
 WorkflowMode = Literal['auto', 'audio-to-image:frames', 'audio-to-image:video', 'image-to-image', 'image-to-image:video', 'image-to-video', 'image-to-video:frames']
 WorkflowStrategy = Literal['disk', 'memory']
+
+ThreadLockSet : TypeAlias = Dict[str, Lock]
+ThreadSemaphoreSet : TypeAlias = Dict[str, Semaphore]
+ThreadSet = TypedDict('ThreadSet',
+{
+	'lock' : ThreadLockSet,
+	'semaphore' : ThreadSemaphoreSet
+})
 
 CameraCaptureSet : TypeAlias = Dict[str, cv2.VideoCapture]
 CameraPoolSet = TypedDict('CameraPoolSet',
