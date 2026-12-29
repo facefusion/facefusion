@@ -119,9 +119,15 @@ def clear_inference_pool() -> None:
 	inference_manager.clear_inference_pool(__name__, model_names)
 
 
-def override_inference_providers() -> List[InferenceProvider]:
+def adjust_inference_providers() -> List[InferenceProvider]:
 	if is_macos() and has_execution_provider('coreml'):
-		return [ facefusion.choices.execution_provider_set.get('cpu') ]
+		return\
+		[
+			(facefusion.choices.execution_provider_set.get('coreml'),
+			{
+				'ModelFormat': 'MLProgram'
+			})
+		]
 
 	return []
 
@@ -200,9 +206,12 @@ def analyse_stream(vision_frame : VisionFrame) -> bool:
 def detect_nsfw(vision_frame : VisionFrame) -> bool:
 	is_nsfw_1 = detect_with_nsfw_1(vision_frame)
 	is_nsfw_2 = detect_with_nsfw_2(vision_frame)
-	is_nsfw_3 = detect_with_nsfw_3(vision_frame)
 
-	return is_nsfw_1 and is_nsfw_2 or is_nsfw_1 and is_nsfw_3 or is_nsfw_2 and is_nsfw_3
+	if is_nsfw_1 == is_nsfw_2:
+		return is_nsfw_1
+
+	is_nsfw_3 = detect_with_nsfw_3(vision_frame)
+	return is_nsfw_3
 
 
 def detect_with_nsfw_1(vision_frame : VisionFrame) -> bool:

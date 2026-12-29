@@ -1007,7 +1007,7 @@ def create_benchmark_program() -> ArgumentParser:
 	group_benchmark.add_argument(
 		'--benchmark-resolutions',
 		help = translator.get('help.benchmark_resolutions'),
-		default = config.get_str_list('benchmark', 'benchmark_resolutions', get_first(facefusion.choices.benchmark_resolutions)),
+		default = config.get_str_list('benchmark', 'benchmark_resolutions', '240p 1080p'),
 		choices = facefusion.choices.benchmark_resolutions,
 		nargs = '+'
 	)
