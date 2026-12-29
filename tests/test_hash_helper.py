@@ -1,3 +1,4 @@
+import numpy
 import pytest
 
 from facefusion import state_manager
@@ -21,6 +22,7 @@ def before_all() -> None:
 def test_create_hash() -> None:
 	assert create_hash(bytes()) == '00000000'
 	assert create_hash('facefusion'.encode()) == '6afd0aae'
+	assert create_hash(numpy.frombuffer('facefusion'.encode(), numpy.uint8)) == '6afd0aae'
 
 
 def test_validate_hash() -> None:

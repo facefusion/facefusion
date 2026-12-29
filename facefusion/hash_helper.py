@@ -1,12 +1,13 @@
 import os
 import zlib
+from collections import abc
 from typing import Optional
 
 from facefusion.filesystem import get_file_name, is_file
-from facefusion.types import Buffer
+from facefusion.types import Hash
 
 
-def create_hash(buffer : Buffer) -> str:
+def create_hash(buffer : abc.Buffer) -> Hash:
 	return format(zlib.crc32(buffer), '08x')
 
 

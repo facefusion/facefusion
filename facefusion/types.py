@@ -16,6 +16,7 @@ Score : TypeAlias = float
 Distance : TypeAlias = float
 Angle : TypeAlias = int
 FrameIndex : TypeAlias = int
+Hash : TypeAlias = str
 
 Detection : TypeAlias = NDArray[Any]
 Prediction : TypeAlias = NDArray[Any]
@@ -62,7 +63,7 @@ FaceSet = TypedDict('FaceSet',
 	'lock': Lock,
 	'faces': NotRequired[List[Face]]
 })
-FaceStore : TypeAlias = Dict[str, FaceSet]
+FaceStore : TypeAlias = Dict[Hash, FaceSet]
 FaceTrack : TypeAlias = Dict[FrameIndex, Face]
 
 Language = Literal['en']
