@@ -28,6 +28,11 @@ def create(frame_resolution : Resolution, bitrate : BitRate, thread_count : int,
 				aom_library.aom_codec_control(aom_encoder, 106, ctypes.c_int(0))
 				aom_library.aom_codec_control(aom_encoder, 122, ctypes.c_int(0))
 				aom_library.aom_codec_control(aom_encoder, 123, ctypes.c_int(0))
+				aom_library.aom_codec_control(aom_encoder, 33, ctypes.c_int(2))
+				aom_library.aom_codec_control(aom_encoder, 34, ctypes.c_int(1))
+				aom_library.aom_codec_control(aom_encoder, 126, ctypes.c_int(3))
+				aom_library.aom_codec_control(aom_encoder, 127, ctypes.c_int(3))
+				aom_library.aom_codec_control(aom_encoder, 128, ctypes.c_int(3))
 				ctypes.memmove(ctypes.addressof(aom_encoder) + 128, config_buffer, 1024)
 				return aom_encoder
 
@@ -40,9 +45,8 @@ def encode(aom_encoder : AomEncoder, input_buffer : Buffer, frame_resolution : R
 
 	if aom_library:
 		temp_buffer = ctypes.create_string_buffer(256)
-		encode_buffer = ctypes.create_string_buffer(input_buffer)
 
-		if aom_library.aom_img_wrap(temp_buffer, 0x102, frame_resolution[0], frame_resolution[1], 1, encode_buffer) and aom_library.aom_codec_encode(aom_encoder, temp_buffer, frame_index, 1, 0, 1) == 0:
+		if aom_library.aom_img_wrap(temp_buffer, 0x102, frame_resolution[0], frame_resolution[1], 1, input_buffer) and aom_library.aom_codec_encode(aom_encoder, temp_buffer, frame_index, 1, 0, 1) == 0:
 			output_buffer = collect(aom_encoder)
 
 	return output_buffer

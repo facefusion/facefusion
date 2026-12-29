@@ -53,12 +53,13 @@ def collect(address : int, frame_width : int, frame_height : int) -> Buffer:
 		stride = ctypes.c_int.from_address(address + 88 + index * 4).value
 		plane_width = frame_width >> (index > 0)
 		plane_height = frame_height >> (index > 0)
+		plane_buffer = memoryview((ctypes.c_uint8 * (stride * plane_height)).from_address(plane_pointer))
 
 		if stride == plane_width:
-			output_parts.append(ctypes.string_at(plane_pointer, plane_width * plane_height))
+			output_parts.append(plane_buffer)
 		else:
 			for row in range(plane_height):
-				output_parts.append(ctypes.string_at(plane_pointer + row * stride, plane_width))
+				output_parts.append(plane_buffer[row * stride:row * stride + plane_width])
 
 	return bytes().join(output_parts)
 

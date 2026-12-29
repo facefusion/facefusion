@@ -38,6 +38,13 @@ def create(video_codec : VxpVideoCodec, frame_resolution : Resolution, bitrate :
 				vpx_library.vpx_codec_control_(vpx_encoder, 13, ctypes.c_int(cpu_count))
 				vpx_library.vpx_codec_control_(vpx_encoder, 12, ctypes.c_int(0))
 				vpx_library.vpx_codec_control_(vpx_encoder, 27, ctypes.c_int(10))
+
+				if video_codec == 'vp8':
+					vpx_library.vpx_codec_control_(vpx_encoder, 13, ctypes.c_int(-6))
+
+				if video_codec == 'vp9':
+					vpx_library.vpx_codec_control_(vpx_encoder, 55, ctypes.c_int(1))
+
 				ctypes.memmove(ctypes.addressof(vpx_encoder) + 64, config_buffer, 512)
 				return vpx_encoder
 
@@ -50,9 +57,8 @@ def encode(vpx_encoder : VpxEncoder, input_buffer : Buffer, frame_resolution : R
 
 	if vpx_library:
 		temp_buffer = ctypes.create_string_buffer(256)
-		encode_buffer = ctypes.create_string_buffer(input_buffer)
 
-		if vpx_library.vpx_img_wrap(temp_buffer, 0x102, frame_resolution[0], frame_resolution[1], 1, encode_buffer) and vpx_library.vpx_codec_encode(vpx_encoder, temp_buffer, frame_index, 1, 0, 1) == 0:
+		if vpx_library.vpx_img_wrap(temp_buffer, 0x102, frame_resolution[0], frame_resolution[1], 1, input_buffer) and vpx_library.vpx_codec_encode(vpx_encoder, temp_buffer, frame_index, 1, 0, 1) == 0:
 			output_buffer = collect(vpx_encoder)
 
 	return output_buffer

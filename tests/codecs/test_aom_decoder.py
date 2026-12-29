@@ -42,7 +42,7 @@ def test_decode() -> None:
 	aom_decoder = create(1)
 
 	if is_linux() or is_windows():
-		assert create_hash(decode(aom_decoder, encode_buffer).get('buffer')) == 'c19a9043'
+		assert create_hash(decode(aom_decoder, encode_buffer).get('buffer')) == '12df5fd5'
 
 	if is_macos():
 		assert create_hash(decode(aom_decoder, encode_buffer).get('buffer')) == 'bae5ec58'

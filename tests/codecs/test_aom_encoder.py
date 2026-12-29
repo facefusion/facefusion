@@ -39,7 +39,7 @@ def test_encode() -> None:
 	aom_encoder = create(video_resolution, 1000, 1, 0)
 
 	if is_linux() or is_windows():
-		assert create_hash(encode(aom_encoder, video_buffer, video_resolution, 3)) == 'a26dfef4'
+		assert create_hash(encode(aom_encoder, video_buffer, video_resolution, 3)) == '813ae51f'
 
 	if is_macos():
 		pytest.skip()
