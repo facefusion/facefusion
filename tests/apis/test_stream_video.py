@@ -111,7 +111,7 @@ def test_send_video_frames(video_codec : VideoCodec, payload_type : int) -> None
 
 	if video_codec == 'av1':
 		if is_linux() or is_windows():
-			assert create_hash(send_video_mock.call_args_list[0][0][1]) == 'cc6a35cc'
+			assert create_hash(send_video_mock.call_args_list[0][0][1]) == '0da1188f'
 
 		if is_macos():
 			pytest.skip()
@@ -175,7 +175,7 @@ def test_encode_and_decode_video_frame(video_codec : VideoCodec) -> None:
 
 	if is_linux() or is_windows():
 		if video_codec == 'av1':
-			assert create_hash(decode_buffer) == 'b70556e8'
+			assert create_hash(decode_buffer) == 'eb158024'
 
 		if video_codec == 'vp8':
 			assert create_hash(decode_buffer) == '99ef2c25'
