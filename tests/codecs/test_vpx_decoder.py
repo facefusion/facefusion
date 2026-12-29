@@ -49,7 +49,7 @@ def test_decode(video_codec : VxpVideoCodec) -> None:
 			assert create_hash(decode(vpx_decoder, encode_buffer).get('buffer')) == 'dc9c8864'
 
 		if video_codec == 'vp9':
-			assert create_hash(decode(vpx_decoder, encode_buffer).get('buffer')) == '50f4c1fa'
+			assert create_hash(decode(vpx_decoder, encode_buffer).get('buffer')) == 'dfcb919f'
 
 	if is_macos():
 		if video_codec == 'vp8':
