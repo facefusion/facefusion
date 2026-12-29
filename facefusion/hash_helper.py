@@ -1,19 +1,14 @@
 import os
 import zlib
+from collections import abc
 from typing import Optional
 
-import numpy
-
 from facefusion.filesystem import get_file_name, is_file
-from facefusion.types import Hash, VisionFrame
+from facefusion.types import Hash
 
 
-def create_hash(content : bytes) -> Hash:
-	return format(zlib.crc32(content), '08x')
-
-
-def create_vision_hash(vision_frame : VisionFrame) -> Hash:
-	return format(zlib.crc32(numpy.ascontiguousarray(vision_frame)), '08x')
+def create_hash(buffer : abc.Buffer) -> Hash:
+	return format(zlib.crc32(buffer), '08x')
 
 
 def validate_hash(validate_path : str) -> bool:

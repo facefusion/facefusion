@@ -9,7 +9,7 @@ from facefusion.face_detector import detect_faces, detect_faces_by_angle
 from facefusion.face_helper import apply_nms, average_points, convert_to_face_landmark_5, estimate_face_angle, get_nms_threshold
 from facefusion.face_landmarker import detect_face_landmark, estimate_face_landmark_68_5
 from facefusion.face_recognizer import calculate_face_embedding
-from facefusion.hash_helper import create_vision_hash
+from facefusion.hash_helper import create_hash
 from facefusion.types import BoundingBox, Face, FaceLandmark5, FaceLandmarkSet, FaceScoreSet, Score, VisionFrame
 from facefusion.vision import is_vision_frame
 
@@ -102,7 +102,7 @@ def get_static_faces(vision_frames : List[VisionFrame]) -> List[Face]:
 	many_faces : List[Face] = []
 
 	for vision_frame in vision_frames:
-		vision_hash = create_vision_hash(vision_frame)
+		vision_hash = create_hash(numpy.ascontiguousarray(vision_frame))
 		faces = face_store.get_faces(vision_hash)
 
 		if not faces:

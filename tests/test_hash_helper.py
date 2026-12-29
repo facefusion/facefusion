@@ -1,10 +1,8 @@
 import numpy
 
-from facefusion.hash_helper import create_hash, create_vision_hash
+from facefusion.hash_helper import create_hash
 
 
-def test_create_vision_hash() -> None:
-	vision_frame = numpy.random.default_rng(0).integers(0, 256, (16, 16, 4), numpy.uint8)
-
-	assert create_vision_hash(vision_frame) == create_hash(vision_frame.tobytes())
-	assert create_vision_hash(vision_frame[:, :, :3]) == create_hash(vision_frame[:, :, :3].tobytes())
+def test_create_hash() -> None:
+	assert create_hash('facefusion'.encode()) == '6afd0aae'
+	assert create_hash(numpy.frombuffer('facefusion'.encode(), numpy.uint8)) == '6afd0aae'
