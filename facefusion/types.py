@@ -11,6 +11,7 @@ from onnxruntime import InferenceSession
 Scale : TypeAlias = float
 Score : TypeAlias = float
 Angle : TypeAlias = int
+Hash : TypeAlias = str
 
 Detection : TypeAlias = NDArray[Any]
 Prediction : TypeAlias = NDArray[Any]
@@ -57,7 +58,7 @@ FaceSet = TypedDict('FaceSet',
 	'lock': Lock,
 	'faces': NotRequired[List[Face]]
 })
-FaceStore : TypeAlias = Dict[str, FaceSet]
+FaceStore : TypeAlias = Dict[Hash, FaceSet]
 FaceTrack : TypeAlias = Dict[int, Face]
 
 Language = Literal['en']
