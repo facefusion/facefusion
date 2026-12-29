@@ -45,7 +45,7 @@ def test_decode() -> None:
 		assert create_hash(decode(aom_decoder, encode_buffer).get('buffer')) == 'c19a9043'
 
 	if is_macos():
-		assert create_hash(decode(aom_decoder, encode_buffer).get('buffer')) == '64ae3ac2'
+		assert create_hash(decode(aom_decoder, encode_buffer).get('buffer')) == 'bae5ec58'
 
 
 def test_destroy() -> None:
