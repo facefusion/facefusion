@@ -12,5 +12,16 @@ LOCALES : Locales =\
 		{
 			'items_checkbox_group': 'FACE DEBUGGER ITEMS'
 		}
+	},
+	'zh':
+{
+		'help':
+{
+			'items': '加载一个或多个调试项（可选：{choices}）'
+		},
+		'uis':
+{
+			'items_checkbox_group': '人脸调试项'
+		}
 	}
 }

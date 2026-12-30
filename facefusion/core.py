@@ -1,11 +1,14 @@
 import inspect
+import os
 import itertools
 import shutil
 import signal
 import sys
 from time import time
+from argparse import ArgumentParser
 
-from facefusion import benchmarker, cli_helper, content_analyser, hash_helper, logger, state_manager, translator
+import facefusion.choices as choices
+from facefusion import benchmarker, cli_helper, config, content_analyser, hash_helper, logger, state_manager, translator
 from facefusion.args import apply_args, collect_job_args, reduce_job_args, reduce_step_args
 from facefusion.download import conditional_download_hashes, conditional_download_sources
 from facefusion.exit_helper import hard_exit, signal_exit
@@ -22,6 +25,7 @@ from facefusion.workflows import image_to_image, image_to_video
 def cli() -> None:
 	if pre_check():
 		signal.signal(signal.SIGINT, signal_exit)
+		translator.init(get_language())
 		program = create_program()
 
 		if validate_args(program):
@@ -37,6 +41,17 @@ def cli() -> None:
 			hard_exit(2)
 	else:
 		hard_exit(2)
+
+
+def get_language() -> str:
+	language_set = choices.language_set
+	program = ArgumentParser(add_help = False)
+	program.add_argument('--config-path', default = 'facefusion.ini')
+	known_args, _ = program.parse_known_args()
+	state_manager.init_item('config_path', known_args.config_path)
+	program.add_argument('--language', choices = language_set, default = config.get_str_value('misc', 'language', 'en'))
+	known_args, _ = program.parse_known_args()
+	return known_args.language
 
 
 def route(args : Args) -> None:
@@ -335,5 +350,3 @@ def detect_workflow_mode() -> WorkflowMode:
 		return 'image-to-video'
 
 	return 'image-to-image'
-
-

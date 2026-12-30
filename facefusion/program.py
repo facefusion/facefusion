@@ -279,6 +279,8 @@ def create_log_level_program() -> ArgumentParser:
 	group_misc = program.add_argument_group('misc')
 	group_misc.add_argument('--log-level', help = translator.get('help.log_level'), default = config.get_str_value('misc', 'log_level', 'info'), choices = facefusion.choices.log_levels)
 	job_store.register_job_keys([ 'log_level' ])
+	group_misc.add_argument('--language', help = translator.get('help.language'), default = config.get_str_value('misc', 'language', 'en'), choices = facefusion.choices.language_set)
+	job_store.register_job_keys([ 'language' ])
 	return program
 
 

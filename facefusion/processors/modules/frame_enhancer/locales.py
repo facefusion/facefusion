@@ -14,5 +14,18 @@ LOCALES : Locales =\
 			'blend_slider': 'FRAME ENHANCER BLEND',
 			'model_dropdown': 'FRAME ENHANCER MODEL'
 		}
+	},
+	'zh':
+{
+		'help':
+{
+			'model': '选择负责帧增强的模型',
+			'blend': '将增强后的帧与原帧混合'
+		},
+		'uis':
+{
+			'blend_slider': '帧增强混合',
+			'model_dropdown': '帧增强模型'
+		}
 	}
 }
