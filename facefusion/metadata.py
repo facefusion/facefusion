@@ -5,7 +5,7 @@ METADATA =\
 	'name': 'FaceFusion',
 	'description': 'Industry leading face manipulation platform',
 	'version': 'v4',
-	'license': 'OpenRAIL-AS',
+	'license': 'FaceFusion',
 	'author': 'Henry Ruhs',
 	'url': 'https://facefusion.io'
 }
