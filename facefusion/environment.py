@@ -4,7 +4,7 @@ import subprocess
 import sys
 from typing import List, NoReturn
 
-from facefusion.common_helper import is_linux, is_windows
+from facefusion.common_helper import is_linux, is_macos, is_windows
 
 
 def setup() -> None:
@@ -13,6 +13,9 @@ def setup() -> None:
 	if not environment_ready:
 		if is_linux():
 			setup_linux()
+
+		if is_macos():
+			setup_macos()
 
 		if is_windows():
 			setup_windows()
@@ -39,6 +42,13 @@ def setup_linux() -> NoReturn:
 			if os.getenv('LD_LIBRARY_PATH'):
 				library_paths.append(os.getenv('LD_LIBRARY_PATH'))
 			os.environ['LD_LIBRARY_PATH'] = os.pathsep.join(library_paths)
+
+	os.execv(sys.executable, [ sys.executable ] + sys.argv)
+
+
+def setup_macos() -> NoReturn:
+	os.environ['OMP_NUM_THREADS'] = '1'
+	os.environ['ENVIRONMENT_READY'] = '1'
 
 	os.execv(sys.executable, [ sys.executable ] + sys.argv)
 
